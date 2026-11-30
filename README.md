@@ -1,6 +1,6 @@
 # Causal Memory for LLM Agents
 
-Mian Wu (Princeton University) · Yujia Zheng (Carnegie Mellon University)
+Mian Wu (Princeton University) · Yujia Zheng (University of Illinois Urbana-Champaign)
 
 Interactive project page: the Night train memory demo and six experiment views over the paper's 384 recorded agent decisions.
 
