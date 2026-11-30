@@ -1,0 +1,25 @@
+# Causal Memory for LLM Agents
+
+Mian Wu (Princeton University) · Yujia Zheng (Carnegie Mellon University)
+
+Interactive project page: the Night train memory demo and six experiment views over the paper's 384 recorded agent decisions.
+
+## Run locally
+
+The page loads its data with `fetch`, so serve this folder with any static web server instead of opening `index.html` directly:
+
+```sh
+python -m http.server 8000 --bind 127.0.0.1
+```
+
+Then open http://127.0.0.1:8000/.
+
+## Offline edition
+
+To build a single-file copy that opens without a server (Node.js 18 or later):
+
+```sh
+node build-offline.mjs "Causal Memory.html"
+```
+
+Newsreader and Schibsted Grotesk are distributed under the SIL Open Font License.

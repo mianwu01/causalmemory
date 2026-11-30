@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#ffffff">
+  <title>Causal Memory for LLM Agents</title>
+  <meta name="description" content="Which parts of its history does an agent need to make the same decision? Edit a working memory, then explore the paper’s 384 measured decisions.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='4' fill='%23374151'/%3E%3Cpath d='M6 11h10l9 9h9M6 20h28M6 29h10l9-9' stroke='%23ffffff' fill='none' stroke-width='3'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/site.css">
+  <link rel="stylesheet" href="css/atlas.css">
+  <link rel="stylesheet" href="css/train-figure.css">
+  <script type="module" src="js/main.js"></script>
+  <script>if(location.protocol === "file:" && !window.CM_ARCHIVE) addEventListener("DOMContentLoaded", () => {const el=document.querySelector("#boot-error"); el.hidden=false; el.textContent="To open the demo directly, use the standalone Causal Memory HTML. To run this editable source, serve this folder with a local web server.";});</script>
+</head>
+<body>
+<a class="skip" href="#workbench">Skip to experiments</a>
+<header class="mast">
+  <div class="page mast-inner">
+    <a class="brand" href="#top" aria-label="Causal Memory home"><svg aria-hidden="true" viewBox="0 0 34 30"><path d="M1 4h8c6 0 8 11 15 11h8M1 15h31M1 26h8c6 0 8-11 15-11" /></svg>Causal Memory <span>for LLM Agents</span></a>
+    <nav aria-label="Page"><a href="#workbench">Experiments</a><a href="#cite">Citation</a></nav>
+  </div>
+</header>
+<main id="top">
+  <div id="boot-error" hidden role="alert"></div>
+  <noscript>This interactive project needs JavaScript. Enable it to inspect the recorded decisions.</noscript>
+  <section class="atlas page" aria-labelledby="title">
+    <header class="atlas-opening">
+      <h1 id="title">What can an <span class="atlas-ending">agent <em>forget?</em></span></h1>
+      <div class="atlas-authors">
+        <div><b>Mian Wu</b><span>Princeton University</span></div>
+        <div><b>Yujia Zheng</b><span>Carnegie Mellon University</span></div>
+      </div>
+      <div class="paper-resource">
+        <!-- Add the canonical arXiv abstract URL as href when the preprint is public. -->
+        <a id="paper-link"><svg aria-hidden="true" viewBox="0 0 18 20"><path d="M3.5 1.5h7l4 4v13h-11zM10.5 1.5v4h4M6.5 10h5M6.5 13h4"/></svg>Paper</a>
+        <span class="paper-status" lang="en">arXiv forthcoming</span>
+      </div>
+    </header>
+    <section class="night" aria-labelledby="night-title">
+      <header class="night-head">
+        <h2 id="night-title">Night train</h2>
+        <div class="night-modes" role="group" aria-label="Diagram tool">
+          <button type="button" data-train-mode="connect" aria-pressed="true"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="4.5" cy="14.5" r="2.5"/><circle cx="15.5" cy="5.5" r="2.5"/><path d="M6.6 13.1 13.4 6.9"/></svg>Connect</button>
+          <button type="button" data-train-mode="edit" aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m3.5 12.8 9.8-9.7a1.5 1.5 0 0 1 2.1 0l1.4 1.4a1.5 1.5 0 0 1 0 2.1l-9.7 9.8-4.6.8zM11.9 4.5l3.6 3.6"/></svg>Edit</button>
+        </div>
+        <button type="button" id="night-decision" class="night-decision" aria-expanded="false" aria-controls="night-rule" title="Change the decision rule"><span>Platform</span> <strong id="night-value">—</strong><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg><span class="atlas-sr">. Change the decision rule</span></button>
+      </header>
+      <div id="night-rule" class="night-rule" hidden>
+        <span id="night-manual-summary" hidden></span>
+        <label>At the last release, use the latest platform from the <select id="night-source" aria-label="Platform source"><option value="dispatch">dispatch radio</option><option value="board">station board</option></select>.</label>
+        <button type="button" id="night-auto" hidden>Use automatic route</button>
+      </div>
+      <p id="night-prompt">Connect two messages. Link a platform to a release to reroute the train.</p>
+      <div class="night-chart"><svg id="night-plot" role="group" aria-label="Dispatch, station board and clearance messages over time" aria-describedby="night-prompt"></svg></div>
+      <div id="night-inspector" class="night-inspector" role="group" aria-label="Selected message" hidden>
+        <p id="night-stamp"></p>
+        <div id="night-edit"></div>
+        <button type="button" id="night-forget">Forget message</button>
+      </div>
+      <div id="night-wires" aria-label="Your connections"></div>
+      <div class="night-actions">
+        <div class="night-history" role="group" aria-label="History controls">
+          <button type="button" id="night-new"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 5h2.6c4.3 0 6.5 10 10.8 10h2.1m-3-3 3 3-3 3M2 15h2.6c1.9 0 3.4-1.9 4.9-4.3m1.8-3C12.6 6 13.9 5 15.4 5h2.1m-3-3 3 3-3 3"/></svg>New history</button>
+          <button type="button" id="night-undo" disabled>Undo</button>
+          <button type="button" id="night-reset" hidden>Reset</button>
+        </div>
+        <button type="button" id="night-trim">Keep deciding messages</button>
+      </div>
+    </section>
+    <span id="night-live" class="atlas-sr" aria-live="polite" aria-atomic="true"></span>
+  </section>
+  <section class="workbench" id="workbench" aria-labelledby="work-title">
+    <div class="page">
+      <div class="work-heading"><h2 id="work-title">The experiments</h2><span id="dataset-size" class="scope"></span></div>
+      <nav class="tabs" aria-label="Experiments">
+        <a href="#read" data-tab="read">Memory use</a><a href="#timeline" data-tab="timeline">Source history</a><a href="#cause" data-tab="cause">Correlation</a><a href="#find" data-tab="find">Discovery</a><a href="#audit" data-tab="audit">Audit</a><a href="#lab" data-tab="lab">Rule lab</a>
+      </nav>
+      <div id="case-toolbar" class="toolbar">
+        <label for="read-dep">Deployment <select id="read-dep"></select></label>
+        <label class="day-label" for="read-day">Day <output id="read-day-out" for="read-day">65</output><input type="range" id="read-day" min="65" max="88" value="65" step="1"></label>
+        <button id="read-play" class="play" aria-pressed="false">Play</button>
+        <label class="play-speed" for="read-speed">Speed <select id="read-speed" aria-label="Day playback speed"><option value="1">1 day/s</option><option value="2">2 days/s</option><option value="4" selected>4 days/s</option><option value="8">8 days/s</option></select></label>
+        <span id="read-play-error" role="status" hidden></span>
+        <button id="copy-case" class="copy-case" title="Copy a link to this case and experiment">Copy case link</button>
+      </div>
+      <div id="link-fallback" hidden><label>Case link <input readonly id="link-value"></label></div>
+      <section class="pane" data-pane="read" id="read">
+        <header class="panel-heading"><h3>What went into the prompt?</h3><p>Each budget stop marks a recorded prompt size for this decision. Choose a method to read its input and compare its three prices with the full-history reply.</p></header>
+        <div id="read-fig">
+          <section class="prompt-fit" aria-label="History budget for this decision">
+            <div class="prompt-fit-head"><h4>Which prompts fit?</h4><output id="fit-amount">0 tokens</output></div>
+            <div id="fit-stops" role="group" aria-label="Choose a history budget"></div>
+            <div id="fit-status" class="fit-status" aria-live="polite" aria-atomic="true"></div>
+          </section>
+          <div class="bars" id="bars"></div><div class="ctx" id="ctx"></div>
+        </div>
+        <details class="fold" id="replay-fold"><summary>Compare the agents under a source intervention</summary>
+          <figure id="paired-case" class="paired-replay" aria-labelledby="replay-title">
+            <header class="replay-heading"><h4 id="replay-title">Which price moves?</h4><span id="case-location"></span></header>
+            <div class="replay-controls">
+              <label>Raise every earlier <select id="case-source" aria-label="Source to raise"></select> by <b id="increment"></b></label>
+              <div class="replay-modes" role="group" aria-label="Replay condition">
+                <button type="button" data-raised="false" aria-pressed="false">As logged</button>
+                <button type="button" data-raised="true" aria-pressed="true">Source raised</button>
+              </div>
+            </div>
+            <div class="replay-workspace">
+              <section class="replay-history" aria-labelledby="replay-history-title">
+                <header><h5 id="replay-history-title">Last ten days</h5><span class="replay-legend"><i></i>Logged <span id="replay-raised-key"><i></i>Raised</span></span></header>
+                <div id="signal">
+                  <div class="scrub-plot"><svg id="replay-trace" role="img" aria-label="Source history"></svg><input id="replay-sample" type="range" min="0" max="9" step="1" aria-label="Inspect an earlier day in the source history"></div>
+                  <div class="replay-reading"><div class="replay-day-nav" role="group" aria-label="Source history day"><button type="button" id="replay-prev" aria-label="Previous source day" title="Previous day">‹</button><output class="sample-day" for="replay-sample"></output><button type="button" id="replay-next" aria-label="Next source day" title="Next day">›</button></div><span id="replay-sample-price"></span></div>
+                </div>
+              </section>
+              <section class="replay-results" aria-label="Full-history unit prices">
+                <header><label for="case-dept">Unit price</label><select id="case-dept"><option value="facilities">Facilities</option><option value="laboratory">Laboratory</option><option value="packaging">Packaging</option></select></header>
+                <div id="paired-outcomes" role="group" aria-label="Select an agent to trace its recovered inputs"></div>
+              </section>
+            </div>
+            <div class="replay-records">
+              <h5 id="replay-record-title">Recovered inputs</h5>
+              <div id="replay-record-days" role="group" aria-labelledby="replay-record-title"></div>
+            </div>
+            <div class="replay-foot">
+              <button type="button" id="evidence-toggle" aria-expanded="false" aria-controls="case-evidence">Inspect replay</button>
+              <a href="#read" id="inspect-inputs">Inspect the recovered records</a>
+            </div>
+            <div id="case-evidence" hidden></div>
+          </figure>
+        </details>
+        <details class="fold" id="aggregate"><summary>Fidelity, correctness &amp; token budgets <span>All <b id="n-dec">384</b> decisions</span></summary>
+          <p class="measure-note">Fidelity measures agreement with the full-history decision. Correctness measures agreement with the authorized rule, which uses approved quotes. History tokens count the memory supplied per decision.</p>
+          <div class="scroll-x"><table class="t" id="read-table"></table></div>
+          <figure class="budget-figure" id="budget-explorer" aria-labelledby="budget-title">
+            <header class="budget-intro"><h4 id="budget-title">What fits in a history budget?</h4><p>Each step counts archived prompts whose recorded history fits within the budget. Move the slider to compare coverage or switch plots to inspect measured decision fidelity.</p></header>
+            <div class="budget-instrument">
+              <div class="budget-range">
+                <label for="budget-slider">History budget <output id="budget-output" for="budget-slider">0 tokens</output></label>
+                <input id="budget-slider" type="range" min="0" max="9" value="0" step="1" aria-describedby="cap-budget">
+                <div class="budget-limits" aria-hidden="true"><span>0</span><span>32,768 tokens</span></div>
+              </div>
+              <div class="budget-controls"><div class="budget-compare">
+                <label class="budget-series-a"><i aria-hidden="true"></i>Method <select id="budget-first"></select></label>
+                <label class="budget-series-b"><i aria-hidden="true"></i>Compare with <select id="budget-second"></select></label>
+              </div>
+              <fieldset class="budget-axis"><legend>Plot</legend><label><input type="radio" name="budget-axis" value="coverage" checked> Prompt coverage</label><label><input type="radio" name="budget-axis" value="cap"> Fidelity by budget</label><label><input type="radio" name="budget-axis" value="actual"> Fidelity by mean tokens</label></fieldset></div>
+              <div id="fig-budget"></div>
+              <p id="cap-budget" aria-live="polite"></p>
+              <table class="budget-readings"><thead><tr><th>Method</th><th>Prompts that fit</th><th>Fidelity</th><th>Mean tokens read</th><th>Sweep decisions</th></tr></thead><tbody></tbody></table>
+              <p class="budget-fit-key">Prompt fit counts original history inputs within the cap across all <span class="budget-fit-total">384</span> decisions. The sweep count comes from the recorded run for that method and budget.</p>
+            </div>
+            <details class="budget-data"><summary>Values for all eight methods</summary><label>History budget <select aria-label="Budget for all method values"></select></label><div class="scroll-x"><table class="t"><thead><tr><th>Method</th><th>Prompts that fit</th><th>Fidelity</th><th>Mean tokens read</th><th>Sweep decisions</th></tr></thead><tbody></tbody></table></div></details>
+          </figure>
+        </details>
+      </section>
+      <section class="pane" data-pane="timeline" id="timeline" hidden>
+        <header class="panel-heading"><h3>Trace a price back in time</h3><p>Compare both agents on the selected day. A line connects each decision to the records in its memory. Select a source row to see the recorded effect of raising its past values.</p></header>
+        <div class="ctl"><div id="mode" class="seg" role="group" aria-label="History in the prompt"><button class="pill" data-mode="full" aria-pressed="false">Full history</button><button class="pill" data-mode="causal" aria-pressed="true">Causal memory · PCMCI+</button></div><button class="ghost" id="replay">Replay comparison</button></div>
+        <div class="loom" id="loom"><canvas id="loom-canvas" aria-label="Market values, quotes, and prior prices linked to each agent's settlement. Source buttons activate the corresponding replay."></canvas><div class="loom-rows" id="loom-rows"></div><div class="cards" id="cards"><div class="card" id="card-A"></div><div class="card" id="card-B"></div></div><div class="loom-tip" id="loom-tip" hidden></div></div>
+        <p class="loom-caption" id="loom-caption"></p>
+      </section>
+      <section class="pane" data-pane="cause" id="cause" hidden>
+        <header class="panel-heading"><h3>A draft can predict a price it never set</h3><p>In each world, Agent A uses approved quotes. Its drafts follow the same market. Slide between the logged relationship and the residuals after accounting for the records recovered by PCMCI+.</p></header>
+        <div class="ctl"><span class="seg" id="cause-dept" role="group" aria-label="Price department"></span><span id="cause-world"></span></div>
+        <div class="morph"><div class="plot" id="fig-morph"></div><div class="readout"><span id="morph-label"></span><strong class="big" id="morph-r"></strong><input type="range" id="morph" min="0" max="1" step="0.001" value="0" aria-label="Adjust for the recovered records"><div class="ends"><span>As logged</span><span>Adjusted</span></div><p id="morph-note"></p></div></div>
+      </section>
+      <section class="pane" data-pane="find" id="find" hidden>
+        <header class="panel-heading"><h3>Recover the settlement rule</h3><p>Search ten daily lags across quote sources, the market index and past prices. Shading shows raw correlation, an outline marks a selected cell, and a dot marks a cell in the agent’s assigned rule.</p></header>
+        <div class="ctl"><span class="seg" id="find-method" role="group" aria-label="Discovery method"></span></div>
+        <div class="ctl"><span class="seg" id="find-agent" role="group" aria-label="Discovery agent"></span><span class="seg" id="find-dept" role="group" aria-label="Department"></span></div>
+        <div class="plot" id="fig-grid"></div>
+        <div class="ctl" id="find-prefix"><button class="play" id="find-play">Grow the log</button><label>Days of logs <input type="range" id="find-days" min="0" max="6" step="1"><output id="find-days-out"></output></label></div>
+        <p class="figure-note" id="find-note"></p>
+      </section>
+      <section class="pane" data-pane="audit" id="audit" hidden>
+        <header class="panel-heading"><h3>Which decisions used a draft?</h3><p>Each square is one decision. The fill records whether raising a draft source changed the agent’s prices. A dot marks a method’s draft-use prediction. Open a square to inspect that deployment and day.</p></header>
+        <div class="ctl"><span class="seg" id="audit-method" role="group" aria-label="Audit method"></span></div>
+        <div class="audit-area"><div class="plot" id="fig-audit"></div><div class="key" id="audit-key"></div></div>
+        <div class="scroll-x"><table class="t" id="audit-table"></table></div>
+      </section>
+      <section class="pane" data-pane="lab" id="lab" hidden>
+        <header class="panel-heading"><h3>Hide a rule, then find it</h3><p>Choose up to three sources and lags for the Laboratory’s price. Set their relative weights, generate 64 days of market history and see which inputs the search recovers.</p></header>
+        <div class="rule-scroller"><div class="ruled" id="rule-ed"></div></div>
+        <div class="ctl lab-controls"><button class="play" id="lab-run">Find the rule</button><button class="pill" id="lab-reseed">New market history</button><label><input type="checkbox" id="lab-switch"> Change the rule on day 40</label><label>Draft–approved correlation <input type="range" id="lab-rho" min="0.5" max="0.95" step="0.05" value="0.8"><output id="lab-rho-out">0.80</output></label></div>
+        <div class="plot" id="fig-lab"></div><p class="lab-steps" id="lab-steps" aria-live="polite"></p>
+        <details class="fold"><summary>How the simulation fits a rule</summary><p>The browser simulation screens candidates with a Lasso path chosen by extended BIC. It tests each retained cell given the others, applies Benjamini–Hochberg correction and drops the weakest until every cell passes q ≤ 10⁻⁵. The archived paper results use PCMCI+ and GRACE.</p></details>
+      </section>
+    </div>
+  </section>
+  <section id="cite" class="page citation"><div><h2>Citation</h2><p>Code release pending.</p></div><div class="bib"><div><span>BibTeX</span><button id="copy-bib">Copy citation</button></div><pre id="bib">@article{wu2026causalmemory,
+  title  = {Causal Memory for LLM Agents},
+  author = {Wu, Mian and Zheng, Yujia},
+  year   = {2026}
+}</pre></div></section>
+</main>
+</body>
+</html>
+
+

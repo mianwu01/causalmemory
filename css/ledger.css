@@ -1,0 +1,56 @@
+.ledger {
+  padding: 14px 16px 6px;
+}
+.ledger-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 9px;
+}
+.ledger-heading strong { color: var(--ink); font: 600 15px/1.3 var(--sans); }
+.ledger-heading span { color: var(--ink-3); font: 12px/1.4 var(--sans); }
+.ledger-scroll { max-height: 24rem; overflow: auto; }
+.ledger table { width: 100%; border-collapse: separate; border-spacing: 0; font: 14px/1.4 var(--sans); }
+.ledger th, .ledger td { padding: 7px 10px 7px 0; text-align: left; vertical-align: top; }
+.ledger th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--paper);
+  border-block: 1px solid var(--rule);
+  color: var(--ink-3);
+  font: 500 12px/1.4 var(--sans);
+}
+.ledger td { border-bottom: 1px solid var(--hairline); }
+.ledger tbody tr:hover { background: var(--wash); }
+.ledger tbody tr:last-child td { border-bottom: 0; }
+.ledger td:first-child { width: 12%; font-variant-numeric: tabular-nums; color: var(--ink-2); }
+.ledger td:last-child, .ledger th:last-child { padding-right: 0; text-align: right; }
+.ledger td:last-child { font: 500 13px/1.5 var(--mono); font-variant-numeric: tabular-nums; }
+.ledger-source { display: inline-flex; align-items: baseline; gap: 8px; }
+.ledger-source i { flex: none; width: 15px; border-top: 2px solid; transform: translateY(-.24em); }
+.ledger-source .approved { color: var(--approved); }
+.ledger-source .draft { color: var(--draft); border-top-style: dashed; }
+.ledger-source .market { color: var(--market); }
+.ledger-source .settle { color: var(--ink-2); border-top-style: dotted; }
+.ledger-prices { display: inline-flex; flex-wrap: wrap; justify-content: end; gap: 2px 13px; }
+.ledger-prices span { white-space: nowrap; color: var(--ink-3); font: 12px/1.5 var(--sans); }
+.ledger-prices b { color: var(--ink); font: 500 13px/1.5 var(--mono); }
+.ledger-more { background: none; border: 0; padding: 8px 0; text-decoration: underline; text-underline-offset: 3px; }
+.ledger-raw { border-top: 1px solid var(--rule); }
+.ledger-raw summary:hover, .context-reply summary:hover { color: var(--approved); }
+.ledger-raw summary { padding: 9px 16px; color: var(--ink-2); font: 500 13px/1.4 var(--sans); }
+.context-reply summary { text-decoration: underline; text-underline-offset: 3px; }
+.context-reply[open] { flex-basis: 100%; }
+.context-reply[open] code { display: block; padding: 8px 0 0; }
+@media (max-width: 680px) {
+  .ledger { padding: 12px 10px 4px; }
+  .ledger table { font-size: 13px; }
+  .ledger td, .ledger th { padding-right: 6px; }
+  .ledger td:first-child { width: 10%; }
+  .ledger-source { gap: 5px; }
+  .ledger-source i { width: 10px; }
+  .ledger-prices { display: grid; justify-items: end; gap: 1px; }
+  .ledger-raw summary { padding-inline: 10px; }
+}
