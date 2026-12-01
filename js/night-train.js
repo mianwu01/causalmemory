@@ -6,6 +6,7 @@ const pad = value => String(value).padStart(2, "0");
 const wireColors = ["var(--wire-a)", "var(--wire-b)", "var(--wire-c)", "var(--wire-d)"];
 const shortNames = { dispatch: "radio call", board: "board update", clearance: "signal" };
 const replayUrl = "#read?figure=replay&world=0&day=65&agent=B&source=facilities%3Adraft&dept=facilities&raised=0";
+const pairKey = (a, b) => [a, b].sort().join("~");
 
 function describe(entry) {
   return TIMES[entry.index] + " " + shortNames[entry.track] + " " + pad(entry.value);
@@ -21,6 +22,7 @@ function explainFrame({entry, kind, proposal, platform}) {
     case "propose": return "Dispatch requests platform " + number + ". " + route;
     case "display": return "The board shows " + number + " to passengers. " + route;
     case "confirm": return "Signal " + number + " matches the radio request. Platform " + number + " is now cleared.";
+    case "unlinked": return "Signal " + number + " matches the radio request, but this memory doesn't connect them. " + route;
     default: return (proposal ? "Signal " + number + " differs from the requested " + pad(proposal.value) + ". "
       : "Signal " + number + " arrives before any radio request. ") + route;
   }
@@ -43,6 +45,13 @@ export function initNightTrain() {
   let links = [], pending = null, tested = false;
   const trials = new Map();
   const entry = id => original.find(record => record.id === id);
+  // A link joins two messages; a link with no `to` keeps one message on its own.
+  const keptIds = () => new Set(links.flatMap(link => link.to ? [link.from, link.to] : [link.from]));
+  function linkName(link) {
+    if (!link.to) return describe(entry(link.from)) + " on its own";
+    const [a, b] = [entry(link.from), entry(link.to)].sort((x, y) => x.index - y.index);
+    return describe(a) + " + " + describe(b);
+  }
   const figure = createTrainFigure(plot, activateNode, removeLink);
   const motion = matchMedia("(prefers-reduced-motion: reduce)");
   const replayPanel = byId("night-playback");
@@ -64,15 +73,21 @@ export function initNightTrain() {
     }
 
     if (!tested) return null;
-    const kept = log.filter(item => item.retained).sort((a, b) => a.index - b.index);
-    let finding = "None of the connected messages established a route before 22:05.";
-    if (!kept.length) finding = "With an empty log, the train has no clearance to leave.";
-    else if (same) finding = "These " + kept.length + " messages reproduce the original departure. Try omitting one from the full log to see whether it mattered there.";
-    else if (result.platform !== null) finding = "These " + kept.length + " messages clear a different platform.";
+    const kept = log.filter(item => item.retained).length;
+    const via = "your connection from the " + (result.report ? TIMES[result.report.index] + " radio call to the " + TIMES[result.release.index] + " signal" : "");
+    const missed = result.frames.filter(frame => frame.kind === "unlinked").at(-1);
+    const missedNote = missed ? " The " + TIMES[missed.entry.index] + " signal matches the " + TIMES[missed.proposal.index] + " radio call, but they aren't connected." : "";
+    let finding;
+    if (!kept) finding = "With an empty memory, the train has no clearance to leave.";
+    else if (result.platform === null) finding = (missed
+      ? "No platform is cleared before 22:05." + missedNote
+      : "No platform is cleared before 22:05. A signal clears a platform only through a connection to the radio call with the same number.");
+    else if (same) finding = "These " + kept + " messages reproduce the original departure: " + via + " clears platform " + pad(result.platform) + ". Try omitting either message from the full log to see whether it mattered there.";
+    else finding = "These " + kept + " messages clear platform " + pad(result.platform) + " instead, through " + via + "." + missedNote;
     return {
-      key: "memory/" + kept.map(item => item.id).sort().join("/"),
+      key: "memory/" + links.map(link => link.to ? pairKey(link.from, link.to) : link.from).sort().join("/"),
       finding,
-      trial: (kept.length ? kept.map(describe).join(" + ") : "Empty memory") + " → " + outcome
+      trial: (links.length ? links.map(linkName).join(", ") : "Empty memory") + " → " + outcome
     };
   }
 
@@ -89,16 +104,22 @@ export function initNightTrain() {
 
   function showLinks() {
     const chips = links.map(link => {
-      const a = entry(link.from), b = entry(link.to);
-      const [start, middle, end] = wireStops(a.track, b.track, link.color);
+      const a = entry(link.from), b = link.to && entry(link.to);
       const chip = document.createElement("button");
       chip.type = "button";
       chip.className = "wire-chip";
       chip.dataset.wire = link.id;
-      chip.style.setProperty("--wire-swatch", "linear-gradient(to right," + start + "," + middle + "," + end + ")");
-      const name = describe(a) + " + " + describe(b);
-      chip.textContent = name + " ×";
-      chip.setAttribute("aria-label", "Remove connection between " + describe(a) + " and " + describe(b));
+      if (b) {
+        const [start, middle, end] = wireStops(a.track, b.track, link.color);
+        chip.style.setProperty("--wire-swatch", "linear-gradient(to right," + start + "," + middle + "," + end + ")");
+      } else {
+        chip.classList.add("is-single");
+        chip.style.setProperty("--wire-swatch", "var(--" + a.track + ")");
+      }
+      chip.textContent = linkName(link) + " ×";
+      chip.setAttribute("aria-label", b
+        ? "Remove connection between " + describe(a) + " and " + describe(b)
+        : "Remove " + describe(a) + " from the memory");
       chip.title = chip.getAttribute("aria-label");
       return chip;
     });
@@ -107,20 +128,22 @@ export function initNightTrain() {
 
   function render({ announce = "", save = false, instant = false } = {}) {
     const connecting = mode === "connect";
-    const endpoints = new Set(links.flatMap(link => [link.from, link.to]));
+    const endpoints = keptIds();
+    const connected = new Set(links.filter(link => link.to).map(link => pairKey(link.from, link.to)));
     const log = original.map(item => {
       if (connecting) return { ...item, retained: endpoints.has(item.id) };
       if (item.id !== selectedId || editValue === undefined) return item;
       return { ...item, value: editValue ?? item.value, retained: editValue !== null };
     });
-    const result = departure(log);
-    const drawn = connecting ? links.map(link => ({
+    const result = departure(log, connecting ? (request, signal) => connected.has(pairKey(request, signal)) : undefined);
+    const drawn = connecting ? links.filter(link => link.to).map(link => ({
       ...link,
       routed: tested && result.matches.some(({report, release}) =>
         (report.id === link.from && release.id === link.to) || (report.id === link.to && release.id === link.from))
     })) : [];
     figure.update({
       log, result, links: drawn, pending, selectedId: connecting ? pending : selectedId,
+      singles: connecting ? links.filter(link => !link.to).map(link => link.from) : [],
       mode, instant, discovery: true
     });
 
@@ -131,8 +154,8 @@ export function initNightTrain() {
     byId("night-question").textContent = "The last radio call said " + pad(latestCall.value) + ". Why did the 22:05 train leave from platform " + pad(baseline.platform) + "?";
     const prompt = byId("night-prompt");
     if (!connecting) prompt.textContent = "Pick a message to change its platform number or leave it out. Each try starts with the full log.";
-    else if (pending) prompt.textContent = "You picked the " + describe(entry(pending)) + ". Pick a second message to connect them.";
-    else prompt.textContent = "Pick two messages to connect them. Add more pairs if you like, then test the memory using only the connected messages.";
+    else if (pending) prompt.textContent = "You picked the " + describe(entry(pending)) + ". Pick a second message to connect them, or keep this one on its own.";
+    else prompt.textContent = "Pick two messages to connect them, or one to keep on its own. A signal clears a platform only when you connect it to the radio call it answers. Then test the memory using only the messages you kept.";
 
     byId("night-inspector").hidden = connecting || selectedId === null;
     if (!connecting && selectedId !== null) {
@@ -145,6 +168,7 @@ export function initNightTrain() {
     if (connecting) {
       byId("night-count").textContent = endpoints.size + " of " + original.filter(item => item.retained).length + " messages kept";
       byId("night-test").disabled = pending !== null;
+      byId("night-keep").hidden = pending === null;
       byId("night-undo").disabled = pending === null && links.length === 0;
       showLinks();
     }
@@ -249,6 +273,8 @@ export function initNightTrain() {
       if (existing) {
         render({ announce: "These messages are already connected." });
       } else {
+        // A message kept on its own is now part of a connection.
+        links = links.filter(link => link.to || (link.from !== from && link.from !== id));
         links.push({ id: "link-" + nextLink, from, to: id, color: wireColors[nextLink % wireColors.length] });
         nextLink++;
         tested = false;
@@ -285,6 +311,20 @@ export function initNightTrain() {
   byId("night-forget").addEventListener("click", () => {
     editValue = editValue === null ? undefined : null;
     render({ save: true, announce: "Original message restored." });
+  });
+  byId("night-keep").addEventListener("click", () => {
+    const id = pending;
+    if (id === null) return;
+    clearPlayback();
+    pending = null;
+    if (keptIds().has(id)) {
+      render({ announce: "This message is already in the memory." });
+    } else {
+      links.push({ id: "link-" + nextLink++, from: id, to: null });
+      tested = false;
+      render({ announce: describe(entry(id)) + " kept on its own." });
+    }
+    figure.focusNode(id);
   });
   byId("night-test").addEventListener("click", () => {
     clearPlayback();

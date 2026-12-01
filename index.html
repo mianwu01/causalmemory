@@ -58,6 +58,7 @@
       </div>
       <div id="night-memory" hidden>
         <div class="night-memory-controls"><span id="night-count"></span>
+          <button type="button" id="night-keep" hidden>Keep on its own</button>
           <button type="button" id="night-test">Test memory</button>
           <button type="button" id="night-undo" disabled>Undo</button>
         </div>
@@ -81,7 +82,7 @@
           <button type="button" id="night-reset" disabled>Reset trial</button>
         </div>
         <details id="night-rule" class="night-routing"><summary>How routing works</summary>
-          <p>A dispatch call proposes a platform. When the signal box sends that same number, the route is set. The train keeps its route until another proposal gets matching clearance. The station board shows passengers a platform number.</p>
+          <p>A dispatch call proposes a platform. When the signal box sends that same number, the route is set. The train keeps its route until another proposal gets matching clearance. The station board shows passengers a platform number. In a memory you build, a signal clears a radio call only when you connect the two.</p>
         </details>
       </div>
       <details id="night-trials" class="night-trials" hidden><summary>Your trials (<span id="night-trial-count">0</span>)</summary>

@@ -84,7 +84,7 @@ function describe(entry) {
   return TRACK_NAMES[entry.track] + ", " + TIMES[entry.index] + ", platform " + padPlatform(entry.value);
 }
 
-const actionVerbs = { propose: "Proposed", display: "Displayed", confirm: "Cleared", mismatch: "Unmatched" };
+const actionVerbs = { propose: "Proposed", display: "Displayed", confirm: "Cleared", mismatch: "Unmatched", unlinked: "Not connected" };
 const actionLabel = frame => actionVerbs[frame.kind] + " " + padPlatform(frame.entry.value);
 
 // Reserve label space for the whole retained log so new events never shift earlier captions.
@@ -187,9 +187,10 @@ export function createTrainFigure(svg, onNode, onRemove, onArrival = () => {}) {
     hit.setAttribute("x", -hitWidth / 2);
     hit.setAttribute("width", hitWidth);
     const isPending = entry.id === state.pending;
+    const alone = !paired && Boolean(state.singles?.includes(entry.id));
     const status = entry.retained ? "kept" : state.mode === "connect" ? "available to connect" : "omitted";
     const event = playback?.visited.get(entry.id);
-    const message = describe(entry) + ", " + status + (paired ? ", connected" : "") + (isPending ? ", first endpoint" : "")
+    const message = describe(entry) + ", " + status + (paired ? ", connected" : "") + (alone ? " on its own" : "") + (isPending ? ", first endpoint" : "")
       + (event ? ", " + actionLabel(event) : "");
     group.setAttribute("aria-label", message);
     title.textContent = message;
@@ -198,6 +199,7 @@ export function createTrainFigure(svg, onNode, onRemove, onArrival = () => {}) {
     group.setAttribute("tabindex", entry.id === rovingId ? "0" : "-1");
     group.classList.toggle("tf-omitted", !entry.retained);
     group.classList.toggle("tf-paired", paired);
+    group.classList.toggle("tf-kept-alone", alone);
     group.classList.toggle("tf-selected", isSelected);
     group.classList.toggle("tf-pending", isPending);
     if (event) group.dataset.replayAction = event.kind;

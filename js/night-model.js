@@ -48,7 +48,10 @@ export function makeHistory(seed) {
 
 // A proposal alone never cancels an established route. A matching clearance
 // establishes the pending proposal. The board only reports what passengers see.
-export function departure(log) {
+// For a memory the reader builds, `linked(requestId, signalId)` says whether
+// they connected the two; a signal then clears a request only through a
+// connection, and a matching but unconnected signal is reported as "unlinked".
+export function departure(log, linked) {
   const order = {dispatch:0, board:1, clearance:2};
   const events = log.filter(entry => entry.retained && entry.value !== null)
     .sort((a,b) => a.index - b.index || order[a.track] - order[b.track]);
@@ -62,12 +65,14 @@ export function departure(log) {
       kind = "propose";
     } else if (entry.track === "board") {
       kind = "display";
-    } else if (entry.value === proposal?.value) {
+    } else if (entry.value !== proposal?.value) {
+      kind = "mismatch";
+    } else if (linked && !linked(proposal.id, entry.id)) {
+      kind = "unlinked";
+    } else {
       kind = "confirm";
       route = {report:proposal, release:entry, platform:entry.value};
       matches.push(route);
-    } else {
-      kind = "mismatch";
     }
     frames.push({entry, kind, proposal, ...route});
   }

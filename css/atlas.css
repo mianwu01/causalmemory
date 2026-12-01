@@ -221,6 +221,7 @@
 #night-wires:empty { display: none; }
 .wire-chip::before { content: ""; width: 22px; height: 4px; border-radius: 2px; background: var(--wire-swatch); display: inline-block; margin-right: 6px; vertical-align: middle; }
 .wire-chip.is-muted::before { opacity: .4; }
+.wire-chip.is-single::before { width: 9px; height: 9px; border-radius: 2px; }
 #night-wires:not(:empty) { padding-block: 3px 12px; }
 #night-wires button {
   min-height: 28px;

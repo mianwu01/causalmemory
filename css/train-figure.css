@@ -125,13 +125,16 @@
 }
 .train-figure .tf-pair-ring,
 .train-figure .tf-pending-stub { display: none; pointer-events: none; }
-.train-figure .tf-paired .tf-pair-ring {
+.train-figure .tf-paired .tf-pair-ring,
+.train-figure .tf-kept-alone .tf-pair-ring {
   display: block;
   fill: none;
   stroke: var(--tf-track);
   stroke-width: 1;
 }
-.train-figure .tf-paired .tf-node-body {
+.train-figure .tf-kept-alone .tf-pair-ring { stroke-dasharray: 2 2; }
+.train-figure .tf-paired .tf-node-body,
+.train-figure .tf-kept-alone .tf-node-body {
   fill: var(--tf-hover);
   stroke: var(--tf-track);
 }
