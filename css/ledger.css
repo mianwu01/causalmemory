@@ -39,11 +39,12 @@
 .ledger-prices b { color: var(--ink); font: 500 13px/1.5 var(--mono); }
 .ledger-more { background: none; border: 0; padding: 8px 0; text-decoration: underline; text-underline-offset: 3px; }
 .ledger-raw { border-top: 1px solid var(--rule); }
-.ledger-raw summary:hover, .context-reply summary:hover { color: var(--approved); }
+.ledger-raw summary:hover, .ctx .reply-toggle:hover { color: var(--approved); }
 .ledger-raw summary { padding: 9px 16px; color: var(--ink-2); font: 500 13px/1.4 var(--sans); }
-.context-reply summary { text-decoration: underline; text-underline-offset: 3px; }
-.context-reply[open] { flex-basis: 100%; }
-.context-reply[open] code { display: block; padding: 8px 0 0; }
+.ctx .reply-toggle { margin-left: auto; padding: 0; border: 0; background: none; color: var(--ink-2); font: inherit; text-decoration: underline; text-underline-offset: 3px; }
+.ctx .reply-toggle::before { content: "\25B8"; display: inline-block; width: 1.1em; text-decoration: none; }
+.ctx .reply-toggle[aria-expanded="true"]::before { content: "\25BE"; }
+.context-reply-code { display: block; flex-basis: 100%; padding: 2px 0 0; }
 @media (max-width: 680px) {
   .ledger { padding: 12px 10px 4px; }
   .ledger table { font-size: 13px; }

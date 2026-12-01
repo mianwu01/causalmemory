@@ -143,6 +143,12 @@ async function boot() {
     if (name === "lab" && !labStarted) { labStarted = true; lab.start(); }
     if (navigate) updateURL("#" + name,true);
     if (scroll) $("#workbench").scrollIntoView({ block:"start" });
+    else {
+      // The tab bar sticks to the top; when it is stuck, start the new panel just below it.
+      const heading = $(".work-heading");
+      const top = heading.getBoundingClientRect().bottom + scrollY + parseFloat(getComputedStyle(heading).marginBottom);
+      if (scrollY > top) scrollTo({ top, behavior: "instant" });
+    }
   }
 
   $("#mode").onclick = e => { const b = e.target.closest("[data-mode]"); if (b) { loom.introRun++; loom.setMode(b.dataset.mode); } };

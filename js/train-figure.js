@@ -156,7 +156,7 @@ export function createTrainFigure(svg, onNode, onRemove, onArrival = () => {}) {
   const nodeElements = new Map(), edgeElements = new Map();
   const motion = matchMedia("(prefers-reduced-motion: reduce)");
   let state, lastWidth = 0, rovingId = null, gradientCount = 0;
-  let playback = null, cursor = null, trace = null;
+  let playback = null, cursor = null, trace = null, traceGradient = null;
 
   function focusNode(id) {
     const target = nodeElements.get(id);
@@ -292,6 +292,19 @@ export function createTrainFigure(svg, onNode, onRemove, onArrival = () => {}) {
         trace.append(path("tf-trace-case"), path("tf-trace-line"));
         traces.replaceChildren(trace);
       }
+      // Same request-to-signal gradient as a drawn connection.
+      if (!traceGradient) {
+        traceGradient = element("linearGradient", { id: prefix + "-trace", gradientUnits: "userSpaceOnUse" });
+        for (const offset of ["5%", "50%", "95%"]) traceGradient.append(element("stop", { offset }));
+        defs.append(traceGradient);
+      }
+      traceGradient.setAttribute("x1", from.x); traceGradient.setAttribute("y1", from.y);
+      traceGradient.setAttribute("x2", to.x); traceGradient.setAttribute("y2", to.y);
+      const link = state.links?.find(item => (item.from === from.entry.id && item.to === to.entry.id) || (item.from === to.entry.id && item.to === from.entry.id));
+      wireStops(from.entry.track, to.entry.track, link?.color).forEach((color, index) => {
+        traceGradient.children[index].style.stopColor = color;
+      });
+      trace.style.setProperty("--tf-trace", "url(#" + traceGradient.id + ")");
       const d = connection(from, to, layout, 3);
       for (const p of trace.children) {
         p.setAttribute("d", d);

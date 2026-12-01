@@ -81,8 +81,8 @@
 }
 .night h2 {
   margin: 0;
-  font: 560 clamp(26px, 2.25vw, 35px)/1.08 var(--sans);
-  letter-spacing: -.055em;
+  font: 560 clamp(28px, 2.5vw, 38px)/1.08 var(--sans);
+  letter-spacing: -.05em;
 }
 .night button {
   display: inline-flex;

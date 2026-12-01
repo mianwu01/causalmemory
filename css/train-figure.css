@@ -195,7 +195,7 @@
 .train-figure .tf-trace-case,
 .train-figure .tf-trace-line { fill: none; stroke-linecap: round; stroke-linejoin: round; }
 .train-figure .tf-trace-case { stroke: var(--plot-paper); stroke-width: 8; }
-.train-figure .tf-trace-line { stroke: var(--clearance); stroke-width: 4.4; }
+.train-figure .tf-trace-line { stroke: var(--tf-trace, var(--clearance)); stroke-width: 4.4; }
 .train-figure .tf-replay-leader {
   stroke: var(--plot-base); stroke-width: 1;
 }

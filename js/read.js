@@ -106,7 +106,16 @@ export function initRead(man, idx, sweep, onSelectCase) {
 
   async function context(D, c) {
     const r = c.methods[R.method], el = $("#ctx"), seq = R.seq;
-    const head = `<header><span><b>${esc(METHODS[R.method])}</b>, ${esc(depName(R.dep))}, day ${R.t}</span><details class="context-reply"><summary>Full recorded reply</summary><code>${esc(r.raw)}</code></details></header>`;
+    // The toggle stays at the end of the first line; the reply opens on its own line below.
+    const head = `<header><span><b>${esc(METHODS[R.method])}</b>, ${esc(depName(R.dep))}, day ${R.t}</span><button type="button" class="reply-toggle" aria-expanded="${R.showReply ? "true" : "false"}" aria-controls="ctx-reply">Full recorded reply</button><code id="ctx-reply" class="context-reply-code"${R.showReply ? "" : " hidden"}>${esc(r.raw)}</code></header>`;
+    const wireReply = () => {
+      const toggle = el.querySelector(".reply-toggle");
+      toggle.onclick = () => {
+        R.showReply = !R.showReply;
+        toggle.setAttribute("aria-expanded", String(R.showReply));
+        el.querySelector("#ctx-reply").hidden = !R.showReply;
+      };
+    };
     if (r.record_ix) {
       const records = r.record_ix.map(i => D.records[i]), limit = 8;
       const shown = R.showAll ? records : records.slice(0, limit);
@@ -115,6 +124,7 @@ export function initRead(man, idx, sweep, onSelectCase) {
         <div class="ledger-scroll"><table aria-label="Records in supplied prompt order"><thead><tr><th scope="col">Day</th><th scope="col">Source</th><th scope="col">Logged value</th></tr></thead><tbody>${shown.map(recordRow).join("")}</tbody></table></div>
         ${records.length > limit ? `<button type="button" class="ledger-more" id="ctx-all">${R.showAll ? "Show first " + limit : "Show all " + records.length + " records"}</button>` : ""}
         </div><details class="ledger-raw"><summary>Raw prompt records</summary><pre></pre></details>`;
+      wireReply();
       el.querySelector("#ctx-all")?.addEventListener("click", () => {
         R.showAll = !R.showAll; context(D, c); el.querySelector("#ctx-all").focus({ preventScroll: true });
       });
@@ -124,6 +134,7 @@ export function initRead(man, idx, sweep, onSelectCase) {
       };
     } else {
       el.innerHTML = head + `<pre>Loading the notes this memory system wrote…</pre>`;
+      wireReply();
       const method = R.method, notes = await memText(R.dep);
       if (seq === R.seq) el.querySelector("pre").textContent = notes[c.t][method];
     }
