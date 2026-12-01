@@ -58,13 +58,18 @@ function renderEvidence(loom, state, records, outcomes) {
     <details${rawOpen ? " open" : ""}><summary>Original records and replies</summary>${replies}</details>`;
 }
 
-// The intervention shifts every previous observation. The focusable range and
-// retained-record buttons inspect individual days without changing the replay.
+// The intervention shifts the source's entire history. Inspecting a day only
+// changes which archived observation the chart explains.
 export function initCase(onChange) {
-  const root = $("#paired-case"), chart = $("#replay-trace"), slider = $("#replay-sample");
+  const root = $("#paired-case"), chart = $("#replay-trace");
   const sourceMenu = $("#case-source"), deptMenu = $("#case-dept"), panel = $("#case-evidence");
   const recordDays = $("#replay-record-days"), outcomesList = $("#paired-outcomes");
   let current, selected = 9, committedDay = 9, selectionKey, chartWidth = 0;
+  let gesture;
+
+  function focusSelectedPoint() {
+    chart.querySelector('[data-day-index="' + selected + '"]').focus({ preventScroll:true });
+  }
 
   function drawTrace(animateRise = false, animateConnector = animateRise) {
     if (!current) return;
@@ -86,11 +91,23 @@ export function initCase(onChange) {
     const daysAxis = days.map((day, i) => i % tickStep === 0 || i === days.length - 1
       ? `<text x="${x(i)}" y="${height - 6}" text-anchor="middle">${day.t}</text>` : "").join("");
     const currentRecords = new Set(records[agent].map(record => record.t));
+    const columnWidth = x(1) - x(0);
+    const inputLabel = "Agent " + agent + "’s " + DEPT_LABEL[current.dept] + " price";
+    const hadPointFocus = chart.contains(document.activeElement);
     const marks = days.map((day, i) => {
       const px = x(i), py = y(day.value);
-      if (currentRecords.has(day.t))
-        return `<path class="rp-record" d="M${px} ${py - 5}l5 5-5 5-5-5z"/>`;
-      return `<circle cx="${px}" cy="${py}" r="2.7" class="rp-dot"/>`;
+      const kept = currentRecords.has(day.t);
+      const mark = kept ? `<path class="rp-record" d="M${px} ${py - 5}l5 5-5 5-5-5z"/>`
+        : `<circle cx="${px}" cy="${py}" r="3.4" class="rp-dot"/>`;
+      const label = `Day ${day.t}, logged ${formatValue(source, day.value)}`
+        + (raised ? `, raised ${formatValue(source, day.value + delta)}` : "")
+        + (kept ? ". Recovered for " : ". Outside the recovered inputs for ") + inputLabel + ".";
+      const a = i === 0 ? left - 12 : px - columnWidth / 2;
+      const b = i === days.length - 1 ? right + 12 : px + columnWidth / 2;
+      return `<g class="rp-day" data-day-index="${i}" role="button" tabindex="${i === selected ? 0 : -1}" aria-pressed="${i === selected}" aria-label="${esc(label)}">
+        <title>${esc(label)}</title><rect class="rp-hit" x="${a}" y="0" width="${b-a}" height="${height}"/>
+        <circle class="rp-halo" cx="${px}" cy="${py}" r="11"/>${mark}
+        ${raised ? `<circle class="rp-raised-dot" cx="${px}" cy="${y(day.value + delta)}" r="3"/>` : ""}</g>`;
     }).join("");
     const sample = days[selected], px = x(selected), py = y(sample.value);
     const endY = y(sample.value + delta), direction = Math.sign(py - endY);
@@ -110,16 +127,15 @@ export function initCase(onChange) {
       <linearGradient id="rp-shift-ink" gradientUnits="userSpaceOnUse" x1="${px}" x2="${px}" y1="${py}" y2="${endY}"><stop stop-color="var(--rp-base)"/><stop offset="1" stop-color="var(--rp-raised)"/></linearGradient></defs>
       ${hGrid}${raised ? `<polygon class="rp-band" points="${band}" fill="url(#rp-band)"/><polyline class="rp-raised-line" points="${line(delta)}"/>` : ""}
       <line class="rp-cursor" x1="${px}" x2="${px}" y1="${showShift ? Math.max(py, endY) : py}" y2="${bottom}"/>
-      <polyline class="rp-base-line" points="${line(0)}"/>${arrow}${marks}
-      <circle class="rp-ring" cx="${px}" cy="${py}" r="8"/>
-      ${daysAxis}`;
+      <polyline class="rp-base-line" points="${line(0)}"/>${daysAxis}${marks}
+      <g pointer-events="none" aria-hidden="true">${arrow}<circle class="rp-ring" cx="${px}" cy="${py}" r="8"/></g>`;
     $(".sample-day").textContent = "Day " + sample.t;
     const before = formatValue(source, sample.value), after = formatValue(source, sample.value + delta);
     $("#replay-sample-price").innerHTML = raised
       ? `<span class="rp-read-before">${before}</span><span class="rp-arrow" aria-hidden="true">→</span><strong>${after}</strong>`
       : `<span class="rp-read-before">${before}</span>`;
-    slider.value = selected;
-    slider.setAttribute("aria-valuetext", `Day ${sample.t}, ${before} logged${raised ? ", " + after + " raised" : ""}${currentRecords.has(sample.t) ? ", recovered input" : ""}`);
+    $("#replay-day-context").textContent = (currentRecords.has(sample.t) ? "Recovered for " : "Outside the recovered inputs for ") + inputLabel + ".";
+    if (hadPointFocus) focusSelectedPoint();
     $("#replay-prev").disabled = selected === 0;
     $("#replay-next").disabled = selected === days.length - 1;
     recordDays.querySelectorAll("button").forEach(button => button.setAttribute("aria-pressed", String(+button.dataset.caseDay === sample.t)));
@@ -149,8 +165,49 @@ export function initCase(onChange) {
     if (!button || !current) return;
     inspectDay(current.days.findIndex(day => day.t === Number(button.dataset.caseDay)));
   };
-  slider.addEventListener("input", () => inspectDay(Number(slider.value), false));
-  slider.addEventListener("change", () => inspectDay(Number(slider.value)));
+  chart.addEventListener("click", event => {
+    const point = event.target.closest("[data-day-index]");
+    if (!point) return;
+    inspectDay(Number(point.dataset.dayIndex));
+    focusSelectedPoint();
+  });
+  chart.addEventListener("keydown", event => {
+    if (!event.target.closest("[data-day-index]")) return;
+    const last = current.days.length - 1;
+    const index = {ArrowLeft:Math.max(0, selected-1), ArrowRight:Math.min(last, selected+1),
+      Home:0, End:last, Enter:selected, " ":selected}[event.key];
+    if (index === undefined) return;
+    event.preventDefault();
+    inspectDay(index);
+    focusSelectedPoint();
+  });
+  chart.addEventListener("pointerdown", event => {
+    if (!event.isPrimary || event.button !== 0 || !event.target.closest("[data-day-index]")) return;
+    gesture = {id:event.pointerId, x:event.clientX, dragging:false};
+    // Keep receiving moves even when a finger or mouse leaves the plotted area.
+    // Capture on the day itself so a stationary tap still clicks that day.
+    event.target.closest("[data-day-index]").setPointerCapture(event.pointerId);
+  });
+  chart.addEventListener("pointermove", event => {
+    if (!gesture || gesture.id !== event.pointerId) return;
+    if (!gesture.dragging) {
+      if (Math.abs(event.clientX - gesture.x) < 5) return;
+      gesture.dragging = true;
+      chart.setPointerCapture(event.pointerId);
+    }
+    const base = chart.querySelector(".rp-base-line").points;
+    const start = base.getItem(0).x, end = base.getItem(base.numberOfItems - 1).x;
+    const svgX = new DOMPoint(event.clientX,event.clientY).matrixTransform(chart.getScreenCTM().inverse()).x;
+    const fraction = Math.max(0, Math.min(1,(svgX - start) / (end - start)));
+    inspectDay(Math.round(fraction * (base.numberOfItems - 1)), false);
+  });
+  function endGesture(event) {
+    if (!gesture || gesture.id !== event.pointerId) return;
+    if (gesture.dragging) inspectDay(selected);
+    gesture = null;
+  }
+  chart.addEventListener("pointerup", endGesture);
+  chart.addEventListener("pointercancel", endGesture);
   for (const [id, step] of [["replay-prev", -1], ["replay-next", 1]]) {
     root.querySelector("#" + id).onclick = () => {
       inspectDay(Math.max(0, Math.min(current.days.length - 1, selected + step)));

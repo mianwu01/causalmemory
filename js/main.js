@@ -51,7 +51,7 @@ async function boot() {
       env: env ?? showcase.env, t: evalDays.includes(+p.get("day")) ? +p.get("day") : showcase.t,
       agent: p.get("agent") === "A" ? "A" : "B", source: SOURCES.includes(p.get("source")) ? p.get("source") : "facilities:draft",
       dept: DEPTS.includes(p.get("dept")) ? p.get("dept") : showcase.dept, mode: p.get("mode") === "full" ? "full" : "causal",
-      raised: p.get("raised") !== "0", edit: SOURCES.includes(p.get("edit")) ? p.get("edit") : null,
+      raised: p.get("raised") === "1", edit: SOURCES.includes(p.get("edit")) ? p.get("edit") : null,
     };
   }
   const state = fromURL();
@@ -104,7 +104,6 @@ async function boot() {
       if (draft) { state.source = draft; if (loom.s.edit !== draft) loom.edit(draft); showCase(loom,state); updateURL(); }
     }
   });
-  $("#dataset-size").textContent = `${worlds.length} worlds / ${man.deployments.length} deployments / ${idx.rows.length} decisions`;
 
   function sync() {
     worldMenu.value = state.env;

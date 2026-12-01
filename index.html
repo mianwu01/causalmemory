@@ -40,39 +40,63 @@
     <section class="night" aria-labelledby="night-title">
       <header class="night-head">
         <h2 id="night-title">Night train</h2>
-        <div class="night-modes" role="group" aria-label="Diagram tool">
-          <button type="button" data-train-mode="connect" aria-pressed="true"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="4.5" cy="14.5" r="2.5"/><circle cx="15.5" cy="5.5" r="2.5"/><path d="M6.6 13.1 13.4 6.9"/></svg>Connect</button>
-          <button type="button" data-train-mode="edit" aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m3.5 12.8 9.8-9.7a1.5 1.5 0 0 1 2.1 0l1.4 1.4a1.5 1.5 0 0 1 0 2.1l-9.7 9.8-4.6.8zM11.9 4.5l3.6 3.6"/></svg>Edit</button>
+        <div class="night-modes" role="group" aria-label="Train experiment">
+          <button type="button" data-train-mode="edit" aria-pressed="true"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m3.5 12.8 9.8-9.7a1.5 1.5 0 0 1 2.1 0l1.4 1.4a1.5 1.5 0 0 1 0 2.1l-9.7 9.8-4.6.8zM11.9 4.5l3.6 3.6"/></svg>Change one message</button>
+          <button type="button" data-train-mode="connect" aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="4.5" cy="14.5" r="2.5"/><circle cx="15.5" cy="5.5" r="2.5"/><path d="M6.6 13.1 13.4 6.9"/></svg>Connect messages</button>
         </div>
-        <button type="button" id="night-decision" class="night-decision" aria-expanded="false" aria-controls="night-rule" title="Change the decision rule"><span>Platform</span> <strong id="night-value">—</strong><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg><span class="atlas-sr">. Change the decision rule</span></button>
+        <div id="night-decision" class="night-decision"><span id="night-value-label">Original platform</span> <strong id="night-value">06</strong></div>
       </header>
-      <div id="night-rule" class="night-rule" hidden>
-        <span id="night-manual-summary" hidden></span>
-        <label>At the last release, use the latest platform from the <select id="night-source" aria-label="Platform source"><option value="dispatch">dispatch radio</option><option value="board">station board</option></select>.</label>
-        <button type="button" id="night-auto" hidden>Use automatic route</button>
+      <div class="night-instruction">
+        <p id="night-question" class="night-intro">The last radio call said 07. Why did the 22:05 train leave from platform 06?</p>
+        <p id="night-prompt">Pick a message to change its platform number or leave it out. Each try starts with the full log.</p>
       </div>
-      <p id="night-prompt">Connect two messages. Link a platform to a release to reroute the train.</p>
-      <div class="night-chart"><svg id="night-plot" role="group" aria-label="Dispatch, station board and clearance messages over time" aria-describedby="night-prompt"></svg></div>
+      <div class="night-chart"><svg id="night-plot" role="group" aria-label="Dispatch radio, station board and signal box messages over time" aria-describedby="night-prompt"></svg></div>
       <div id="night-inspector" class="night-inspector" role="group" aria-label="Selected message" hidden>
         <p id="night-stamp"></p>
-        <div id="night-edit"></div>
-        <button type="button" id="night-forget">Forget message</button>
+        <label for="night-input">Replay with <select id="night-input"></select></label>
+        <button type="button" id="night-forget">Omit this message</button>
       </div>
-      <div id="night-wires" aria-label="Your connections"></div>
+      <div id="night-memory" hidden>
+        <div class="night-memory-controls"><span id="night-count"></span>
+          <button type="button" id="night-test">Test memory</button>
+          <button type="button" id="night-undo" disabled>Undo</button>
+        </div>
+        <div id="night-playback" class="night-playback" role="group" aria-label="Memory replay" hidden>
+          <div class="night-step-reading"><time id="night-step-time"></time><span id="night-step-text"></span></div>
+          <div class="night-step-nav" role="group" aria-label="Replay steps">
+            <button type="button" id="night-step-prev" aria-label="Previous replay step" title="Previous step">‹</button>
+            <span id="night-step-position"></span>
+            <button type="button" id="night-step-next" aria-label="Next replay step" title="Next step">›</button>
+          </div>
+        </div>
+        <div id="night-wires" role="group" aria-label="Remove a connection"></div>
+      </div>
+      <div id="night-feedback" class="night-feedback" hidden>
+        <div class="night-comparison"><span id="night-recorded"></span> <span aria-hidden="true">→</span> <strong id="night-rerun"></strong></div>
+        <p id="night-finding"></p>
+      </div>
       <div class="night-actions">
         <div class="night-history" role="group" aria-label="History controls">
           <button type="button" id="night-new"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 5h2.6c4.3 0 6.5 10 10.8 10h2.1m-3-3 3 3-3 3M2 15h2.6c1.9 0 3.4-1.9 4.9-4.3m1.8-3C12.6 6 13.9 5 15.4 5h2.1m-3-3 3 3-3 3"/></svg>New history</button>
-          <button type="button" id="night-undo" disabled>Undo</button>
-          <button type="button" id="night-reset" hidden>Reset</button>
+          <button type="button" id="night-reset" disabled>Reset trial</button>
         </div>
-        <button type="button" id="night-trim">Keep deciding messages</button>
+        <details id="night-rule" class="night-routing"><summary>How routing works</summary>
+          <p>A dispatch call proposes a platform. When the signal box sends that same number, the route is set. The train keeps its route until another proposal gets matching clearance. The station board shows passengers a platform number.</p>
+        </details>
+      </div>
+      <details id="night-trials" class="night-trials" hidden><summary>Your trials (<span id="night-trial-count">0</span>)</summary>
+        <ol id="night-trial-list" reversed></ol>
+      </details>
+      <div id="night-bridge" class="night-example-foot" hidden>
+        <p id="night-bridge-text"></p>
+        <a id="night-bridge-link" href="#read?figure=replay&amp;world=0&amp;day=65&amp;agent=B&amp;source=facilities%3Adraft&amp;dept=facilities&amp;raised=0">Try the agents’ replay</a>
       </div>
     </section>
     <span id="night-live" class="atlas-sr" aria-live="polite" aria-atomic="true"></span>
   </section>
   <section class="workbench" id="workbench" aria-labelledby="work-title">
     <div class="page">
-      <div class="work-heading"><h2 id="work-title">The experiments</h2><span id="dataset-size" class="scope"></span></div>
+      <div class="work-heading"><h2 id="work-title">The experiments</h2></div>
       <nav class="tabs" aria-label="Experiments">
         <a href="#read" data-tab="read">Memory use</a><a href="#timeline" data-tab="timeline">Source history</a><a href="#cause" data-tab="cause">Correlation</a><a href="#find" data-tab="find">Discovery</a><a href="#audit" data-tab="audit">Audit</a><a href="#lab" data-tab="lab">Rule lab</a>
       </nav>
@@ -86,7 +110,7 @@
       </div>
       <div id="link-fallback" hidden><label>Case link <input readonly id="link-value"></label></div>
       <section class="pane" data-pane="read" id="read">
-        <header class="panel-heading"><h3>What went into the prompt?</h3><p>Each budget stop marks a recorded prompt size for this decision. Choose a method to read its input and compare its three prices with the full-history reply.</p></header>
+        <header class="panel-heading"><h3>What did the agent read?</h3><p>Choose how much history the agent can read. Pick a method below to see the records or notes it supplied and whether the agent gave the same three prices as before.</p></header>
         <div id="read-fig">
           <section class="prompt-fit" aria-label="History budget for this decision">
             <div class="prompt-fit-head"><h4>Which prompts fit?</h4><output id="fit-amount">0 tokens</output></div>
@@ -95,22 +119,25 @@
           </section>
           <div class="bars" id="bars"></div><div class="ctx" id="ctx"></div>
         </div>
-        <details class="fold" id="replay-fold"><summary>Compare the agents under a source intervention</summary>
+        <details class="fold" id="replay-fold"><summary>What if both agents saw a higher quote?</summary>
           <figure id="paired-case" class="paired-replay" aria-labelledby="replay-title">
-            <header class="replay-heading"><h4 id="replay-title">Which price moves?</h4><span id="case-location"></span></header>
+            <header class="replay-heading"><h4 id="replay-title">Whose price changes?</h4><span id="case-location"></span></header>
+            <p class="replay-intro">Both agents priced the same order. What happens if you raise the same source in both of their histories?</p>
             <div class="replay-controls">
               <label>Raise every earlier <select id="case-source" aria-label="Source to raise"></select> by <b id="increment"></b></label>
               <div class="replay-modes" role="group" aria-label="Replay condition">
-                <button type="button" data-raised="false" aria-pressed="false">As logged</button>
-                <button type="button" data-raised="true" aria-pressed="true">Source raised</button>
+                <button type="button" data-raised="false" aria-pressed="true">As logged</button>
+                <button type="button" data-raised="true" aria-pressed="false">Apply increase</button>
               </div>
             </div>
             <div class="replay-workspace">
               <section class="replay-history" aria-labelledby="replay-history-title">
                 <header><h5 id="replay-history-title">Last ten days</h5><span class="replay-legend"><i></i>Logged <span id="replay-raised-key"><i></i>Raised</span></span></header>
                 <div id="signal">
-                  <div class="scrub-plot"><svg id="replay-trace" role="img" aria-label="Source history"></svg><input id="replay-sample" type="range" min="0" max="9" step="1" aria-label="Inspect an earlier day in the source history"></div>
-                  <div class="replay-reading"><div class="replay-day-nav" role="group" aria-label="Source history day"><button type="button" id="replay-prev" aria-label="Previous source day" title="Previous day">‹</button><output class="sample-day" for="replay-sample"></output><button type="button" id="replay-next" aria-label="Next source day" title="Next day">›</button></div><span id="replay-sample-price"></span></div>
+                  <p class="replay-hint" id="replay-point-help">Select a point to inspect that day. Diamonds mark records PCMCI+ recovered.</p>
+                  <div class="scrub-plot"><svg id="replay-trace" role="group" aria-label="Source history" aria-describedby="replay-point-help"></svg></div>
+                  <div class="replay-reading"><div class="replay-day-nav" role="group" aria-label="Source history day"><button type="button" id="replay-prev" aria-label="Previous source day" title="Previous day">‹</button><output class="sample-day"></output><button type="button" id="replay-next" aria-label="Next source day" title="Next day">›</button></div><span id="replay-sample-price"></span></div>
+                  <p id="replay-day-context"></p>
                 </div>
               </section>
               <section class="replay-results" aria-label="Full-history unit prices">
@@ -129,11 +156,11 @@
             <div id="case-evidence" hidden></div>
           </figure>
         </details>
-        <details class="fold" id="aggregate"><summary>Fidelity, correctness &amp; token budgets <span>All <b id="n-dec">384</b> decisions</span></summary>
-          <p class="measure-note">Fidelity measures agreement with the full-history decision. Correctness measures agreement with the authorized rule, which uses approved quotes. History tokens count the memory supplied per decision.</p>
+        <details class="fold" id="aggregate"><summary>How much history does an agent need? <span>All <b id="n-dec">384</b> decisions</span></summary>
+          <p class="measure-note">Fidelity asks whether the agent gave the same prices with a shorter history. Correctness asks whether its prices followed the rule for approved quotes. History tokens measure how much text the agent read from earlier days.</p>
           <div class="scroll-x"><table class="t" id="read-table"></table></div>
           <figure class="budget-figure" id="budget-explorer" aria-labelledby="budget-title">
-            <header class="budget-intro"><h4 id="budget-title">What fits in a history budget?</h4><p>Each step counts archived prompts whose recorded history fits within the budget. Move the slider to compare coverage or switch plots to inspect measured decision fidelity.</p></header>
+            <header class="budget-intro"><h4 id="budget-title">How many prompts fit?</h4><p id="budget-explanation">A token is a small piece of text. Move the budget slider to see how many of the 384 recorded inputs fit.</p></header>
             <div class="budget-instrument">
               <div class="budget-range">
                 <label for="budget-slider">History budget <output id="budget-output" for="budget-slider">0 tokens</output></label>
@@ -144,7 +171,7 @@
                 <label class="budget-series-a"><i aria-hidden="true"></i>Method <select id="budget-first"></select></label>
                 <label class="budget-series-b"><i aria-hidden="true"></i>Compare with <select id="budget-second"></select></label>
               </div>
-              <fieldset class="budget-axis"><legend>Plot</legend><label><input type="radio" name="budget-axis" value="coverage" checked> Prompt coverage</label><label><input type="radio" name="budget-axis" value="cap"> Fidelity by budget</label><label><input type="radio" name="budget-axis" value="actual"> Fidelity by mean tokens</label></fieldset></div>
+              <fieldset class="budget-axis"><legend>Show</legend><label><input type="radio" name="budget-axis" value="coverage" checked> Prompts that fit</label><label><input type="radio" name="budget-axis" value="cap"> Matching decisions by budget</label><label><input type="radio" name="budget-axis" value="actual"> Matching decisions by tokens read</label></fieldset></div>
               <div id="fig-budget"></div>
               <p id="cap-budget" aria-live="polite"></p>
               <table class="budget-readings"><thead><tr><th>Method</th><th>Prompts that fit</th><th>Fidelity</th><th>Mean tokens read</th><th>Sweep decisions</th></tr></thead><tbody></tbody></table>

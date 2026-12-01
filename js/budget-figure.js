@@ -116,6 +116,14 @@ export function initBudgetFigure(sweep, idx) {
   capMenu.onchange = () => setIndex(caps.indexOf(+capMenu.value));
   figure.querySelector(".budget-axis").onchange = e => {
     axis = e.target.value;
+    const questions = {
+      coverage: ["How many prompts fit?", "A token is a small piece of text. Move the budget slider to see how many of the 384 recorded inputs fit."],
+      cap: ["How often does the agent make the same decision?", "Choose a budget. The graph shows how often each method reproduced the decision made with the full history."],
+      actual: ["How much history did the agent actually read?", "Compare matching decisions against the average number of tokens the method used. A method can use less than its budget."]
+    };
+    const [title, explanation] = questions[axis];
+    figure.querySelector("#budget-title").textContent = title;
+    figure.querySelector("#budget-explanation").textContent = explanation;
     draw(); showSelection();
   };
 

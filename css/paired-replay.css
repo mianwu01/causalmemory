@@ -38,6 +38,7 @@
   gap: 8px 16px;
 }
 .replay-heading { justify-content: space-between; }
+.replay-intro { margin:7px 0 0; max-width:75ch; color:var(--rp-muted); font:450 15px/1.45 var(--sans); }
 #replay-title { font: 530 clamp(28px, 2.5vw, 39px)/1.12 var(--serif); letter-spacing: -.035em; }
 #case-location { color: var(--rp-muted); font: 12px/1.4 var(--mono); white-space: nowrap; }
 .replay-controls {
@@ -89,29 +90,27 @@
 .replay-legend i { display: inline-block; width: 18px; border-top: 2px solid var(--rp-base); }
 #replay-raised-key i { border-color: var(--rp-raised); border-top-style: dashed; }
 #paired-case .scrub-plot { position: relative; margin-top: 6px; }
-#paired-case .scrub-plot:focus-within { outline: 2px solid var(--rp-base); outline-offset: 2px; }
-#replay-trace { display: block; width: 100%; overflow: visible; }
+#replay-trace { display: block; width: 100%; overflow: visible; touch-action: pan-y pinch-zoom; user-select: none; }
+.replay-hint, #replay-day-context { margin: 5px 0 0; color: var(--rp-muted); font: 450 13px/1.45 var(--sans); }
+#replay-day-context { margin-top: 7px; }
 #replay-trace text { fill: var(--rp-muted); font: 11px var(--mono); }
 #replay-trace .rp-grid { fill: none; stroke: var(--rp-grid); }
 #replay-trace .rp-base-line, #replay-trace .rp-raised-line { fill: none; stroke: var(--rp-base); stroke-width: 2.1; stroke-linecap: round; stroke-linejoin: round; }
 #replay-trace .rp-raised-line { stroke: var(--rp-raised); stroke-dasharray: 5 4; }
 #replay-trace .rp-dot { fill: var(--rp-paper); stroke: var(--rp-base); stroke-width: 1.6; }
+#replay-trace .rp-raised-dot { fill: var(--rp-paper); stroke: var(--rp-raised); stroke-width: 1.6; }
+#replay-trace .rp-day { cursor: pointer; outline: none; }
+#replay-trace .rp-hit { fill: transparent; }
+#replay-trace .rp-halo { fill: var(--rp-blue-wash); stroke: var(--rp-base); opacity: 0; }
+#replay-trace .rp-day:focus-visible .rp-halo { opacity: 1; stroke-width: 2; }
+@media (hover: hover) {
+  #replay-trace .rp-day:hover .rp-halo { opacity: 1; }
+}
 #replay-trace .rp-record { fill: var(--rp-base); stroke: var(--rp-paper); stroke-width: 1; }
 #replay-trace .rp-ring { fill: none; stroke: var(--rp-ink); stroke-width: 1.5; }
 #replay-trace .rp-shift { fill: none; stroke-width: 3.4; }
 #replay-trace .rp-raised-point { fill: var(--rp-raised); }
 #replay-trace .rp-cursor { stroke: var(--rp-muted); stroke-width: 1; stroke-dasharray: 2 4; }
-#paired-case .scrub-plot input {
-  position: absolute;
-  left: 41px;
-  right: 5px;
-  top: 0;
-  width: calc(100% - 46px);
-  height: 100%;
-  margin: 0;
-  opacity: 0;
-  cursor: ew-resize;
-}
 .replay-reading {
   justify-content: space-between;
   color: var(--rp-muted);
@@ -199,6 +198,7 @@
 @media (prefers-reduced-motion: no-preference) {
   #paired-outcomes .outcome, #replay-record-days button { transition: border-color .14s, background-color .14s; }
   #replay-trace.rp-animate-rise .rp-raised-line,
+  #replay-trace.rp-animate-rise .rp-raised-dot,
   #replay-trace.rp-animate-shift .rp-raised-point { animation: rp-rise-to-replay .36s cubic-bezier(.2,.72,.22,1); }
   #replay-trace.rp-animate-shift .rp-shift { stroke-dasharray: 1; animation: rp-draw-shift .36s cubic-bezier(.2,.72,.22,1); }
   #replay-trace.rp-animate-rise .rp-band { animation: rp-band-arrives .42s ease-out; }

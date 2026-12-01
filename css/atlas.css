@@ -109,7 +109,7 @@
 }
 .night button:enabled:hover { color: var(--plot-ink); background: var(--train-tool-bed); }
 .night button:disabled { color: var(--train-disabled); cursor: default; }
-.night :is(button, select):focus-visible { outline: 2px solid var(--dispatch); outline-offset: 3px; }
+.night :is(button, select, summary, a):focus-visible { outline: 2px solid var(--dispatch); outline-offset: 3px; }
 .night-modes {
   display: inline-flex;
   align-items: center;
@@ -134,6 +134,8 @@
   color: var(--train-selected);
 }
 .night .night-decision {
+  display: inline-flex;
+  align-items: baseline;
   gap: 9px;
   margin-left: auto;
   padding: 2px 6px 2px 9px;
@@ -148,27 +150,47 @@
   font-variant-numeric: tabular-nums;
   letter-spacing: -.065em;
 }
-.night .night-decision svg { width: 13px; height: 13px; color: var(--plot-muted); transition: transform .18s; }
-.night-decision[aria-expanded="true"] svg { transform: rotate(180deg); }
+.night-instruction { margin: 17px 0 12px; }
+.night-intro { margin: 0; color: var(--plot-ink); font: 540 clamp(17px, 1.44vw, 22px)/1.35 var(--sans); letter-spacing: -.025em; }
 #night-prompt {
-  margin: 12px 0 4px;
+  margin: 4px 0 0;
   color: var(--plot-muted);
   font: 430 14px/1.45 var(--sans);
 }
 .night-chart { min-width: 0; width: 100%; }
+.night:has([data-train-mode="connect"][aria-pressed="true"]) #night-prompt { color:var(--connection-prompt, #000); }
+.night-memory-controls { display:flex; align-items:center; gap:8px; flex-wrap:wrap; padding:8px 0 12px; }
+#night-count { margin-right:5px; font:550 14px/1.5 var(--sans); }
+.night #night-test:enabled { background:var(--plot-ink); color:var(--plot-paper); padding-inline:14px; }
+.night #night-test:enabled:hover { background:var(--board); color:var(--plot-paper); }
+.night-playback { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:6px 14px; padding:8px 0; margin:0 0 9px; border-block:1px solid var(--plot-rule); }
+.night-step-reading, .night-step-nav { display:flex; align-items:baseline; }
+.night-step-reading { flex:1 1 30ch; gap:10px; color:var(--plot-ink); font:500 14px/1.45 var(--sans); }
+#night-step-time { color:var(--train-selected); font:600 13px/1.5 var(--mono); }
+.night-step-nav { align-items:center; gap:5px; margin-left:auto; color:var(--plot-muted); font:500 12px/1 var(--mono); }
+.night-step-nav button { min-width:32px; min-height:32px; padding:1px 5px 3px; border-color:var(--train-tool-edge); font:550 20px/1 var(--sans); }
+.night-feedback { margin:0 0 10px; padding:8px 0 8px 13px; border-left:3px solid var(--board); color:var(--plot-ink); font:480 15px/1.5 var(--sans); }
+.night-feedback p { margin:0; }
+.night-feedback strong { font-variant-numeric:tabular-nums; }
+.night-comparison { display:flex; flex-wrap:wrap; gap:3px 8px; align-items:baseline; color:var(--plot-muted); font:550 15px/1.45 var(--sans); }
+#night-rerun { color:var(--train-selected); }
+#night-finding { margin-top:3px; }
+.night-routing, #night-trials { max-width:70ch; font:450 14px/1.5 var(--sans); color:var(--plot-muted); }
+.night-routing summary, #night-trials summary { width:fit-content; padding:6px 0; cursor:pointer; color:var(--plot-ink); font:550 13px/1.4 var(--sans); }
+.night-routing p { margin:2px 0 9px; }
+#night-trials ol { padding-left:1.6em; margin:3px 0 12px; }
+#night-trials li { margin-top:4px; }
+#night-bridge { border-top:1px solid var(--plot-rule); padding-top:12px; margin-top:10px; color:var(--plot-ink); font:450 15px/1.5 var(--sans); }
+#night-bridge p { max-width:78ch; margin:0 0 5px; }
+#night-bridge a { color:var(--dispatch); text-decoration:underline; text-underline-offset:3px; }
 #night-plot { display: block; width: 100%; }
-.night-rule, .night-inspector {
+.night-inspector {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 6px 13px;
   color: var(--plot-muted);
   font: 460 14px/1.45 var(--sans);
-}
-.night-rule {
-  justify-content: flex-end;
-  margin-top: 10px;
-  padding: 6px 0;
 }
 .night-inspector { padding-block: 8px 12px; }
 #night-stamp { margin: 0 4px 0 0; color: var(--plot-ink); font-weight: 620; }
@@ -185,11 +207,11 @@
   color: var(--train-selected);
   font: 600 14px/1.35 var(--sans);
 }
-.night-inspector button, .night-rule button {
+.night-inspector button {
   padding: 5px 8px;
   border-color: var(--train-tool-edge);
 }
-#night-edit label { display: inline-flex; align-items: baseline; gap: 3px; }
+.night-inspector label { display: inline-flex; align-items: baseline; gap: 3px; }
 #night-wires {
   display: flex;
   flex-wrap: wrap;
@@ -218,9 +240,7 @@
 .night-history { display: flex; flex-wrap: wrap; align-items: center; gap: 3px; }
 .night-history button:first-child { margin-left: -8px; }
 .night-actions button { min-height: 34px; }
-.night #night-new, .night #night-trim { color: var(--plot-ink); }
-.night #night-trim { border-color: var(--train-tool-edge); padding-inline: 12px; }
-.night #night-trim:disabled { color: var(--train-disabled); }
+.night #night-new { color: var(--plot-ink); }
 .atlas-sr {
   position: absolute;
   width: 1px;
@@ -241,7 +261,7 @@
 }
 @media (prefers-reduced-motion: no-preference) {
   #night-value.is-changing { animation: night-value-arrives .28s ease-out; }
-  .night.is-changing .night-chart, .night-rule:not([hidden]), .night-inspector:not([hidden]) {
+  .night-feedback:not([hidden]), .night-inspector:not([hidden]) {
     animation: night-reveal .25s ease-out;
   }
 }
@@ -249,6 +269,7 @@
   .atlas {
     --plot-paper: #050505;
     --plot-ink: #e6f1ff;
+    --connection-prompt: var(--plot-ink);
     --plot-muted: #8892b0;
     --plot-rule: #374151;
     --plot-base: #6b7280;
@@ -294,13 +315,15 @@
   .night-modes { grid-area: modes; justify-self: start; }
   .night .night-decision { grid-area: result; }
   .night-modes button { min-height: 30px; }
-  .night-rule { justify-content: flex-start; }
-  #night-prompt { font-size: 13px; margin: 8px 0 2px; }
+  .night-instruction { margin:13px 0 10px; }
+  #night-prompt { font-size: 14px; }
   .night-actions { gap: 2px 7px; }
   .night-history { gap: 0; }
   .night-actions button { padding-inline: 6px; }
   .night-history button:first-child { margin-left: -5px; }
-  .night #night-trim { padding-inline: 8px; font-size: 12px; }
+  .night .night-decision { gap:5px; padding-right:0; font-size:13px; }
+  .night-modes button { padding-inline:8px; }
+  .night .night-routing[open] { flex-basis:100%; }
 }
 @media (forced-colors: active) {
   .atlas h1 em { color: CanvasText; background: none; }
