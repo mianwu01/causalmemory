@@ -24,6 +24,7 @@
 }
 .atlas-opening {
   padding-block: clamp(42px, 4.9vw, 77px) clamp(35px, 3.7vw, 58px);
+  text-align: center;
 }
 .atlas h1 {
   margin: 0;
@@ -50,11 +51,12 @@
 .atlas-authors {
   display: grid;
   grid-template-columns: max-content max-content;
+  justify-content: center;
   column-gap: clamp(26px, 4.6vw, 72px);
   margin-top: clamp(21px, 2.15vw, 34px);
 }
 .atlas-authors > div { display: grid; align-content: start; gap: 3px; }
-.paper-resource { display:flex; align-items:baseline; flex-wrap:wrap; gap:5px 12px; margin-top:18px; }
+.paper-resource { display:flex; align-items:baseline; justify-content:center; flex-wrap:wrap; gap:5px 12px; margin-top:18px; }
 #paper-link { display:inline-flex; align-items:center; gap:6px; color:var(--plot-ink); font:620 14px/1.4 var(--sans); }
 #paper-link svg { width:14px; height:16px; fill:none; stroke:currentColor; stroke-width:1.4; stroke-linejoin:round; }
 .paper-status { color:var(--plot-muted); font:400 13px/1.4 var(--sans); }
@@ -184,7 +186,7 @@
 #night-bridge p { max-width:78ch; margin:0 0 5px; }
 #night-bridge a { color:var(--dispatch); text-decoration:underline; text-underline-offset:3px; }
 #night-plot { display: block; width: 100%; }
-.atlas-lede { max-width: 62ch; margin: 22px 0 0; color: var(--plot-muted); font: 430 clamp(16px, 1.3vw, 19px)/1.5 var(--sans); letter-spacing: -.012em; }
+.atlas-lede { max-width: 62ch; margin: 22px auto 0; color: var(--plot-muted); font: 430 clamp(16px, 1.3vw, 19px)/1.5 var(--sans); letter-spacing: -.012em; }
 .night-rules { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px 22px; margin: 0 0 8px; padding: 0; list-style: none; color: var(--plot-muted); font: 430 14px/1.45 var(--sans); }
 .night-rules b { font-weight: 620; }
 .rule-dispatch { color: var(--dispatch); }
@@ -317,7 +319,7 @@
   .atlas h1 { font-size: clamp(44px, 10.7vw, 55px); }
   .atlas-ending { display: block; }
   .atlas-authors {
-    grid-template-columns: minmax(0, max-content) minmax(0, 1fr);
+    grid-template-columns: minmax(0, max-content) minmax(0, max-content);
     gap: clamp(16px, 6vw, 28px);
     margin-top: 17px;
   }
