@@ -36,13 +36,14 @@
         <a id="paper-link"><svg aria-hidden="true" viewBox="0 0 18 20"><path d="M3.5 1.5h7l4 4v13h-11zM10.5 1.5v4h4M6.5 10h5M6.5 13h4"/></svg>Paper</a>
         <span class="paper-status" lang="en">arXiv forthcoming</span>
       </div>
+      <p class="atlas-lede">An agent that runs for weeks builds up more history than it can reread for every decision. Causal memory keeps only the records its decisions depend on, found with causal discovery on the agent’s earlier logs. Night train below is a small version of the same problem.</p>
     </header>
     <section class="night" aria-labelledby="night-title">
       <header class="night-head">
         <h2 id="night-title">Night train</h2>
         <div class="night-modes" role="group" aria-label="Train experiment">
           <button type="button" data-train-mode="edit" aria-pressed="true"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m3.5 12.8 9.8-9.7a1.5 1.5 0 0 1 2.1 0l1.4 1.4a1.5 1.5 0 0 1 0 2.1l-9.7 9.8-4.6.8zM11.9 4.5l3.6 3.6"/></svg>Change one message</button>
-          <button type="button" data-train-mode="connect" aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="4.5" cy="14.5" r="2.5"/><circle cx="15.5" cy="5.5" r="2.5"/><path d="M6.6 13.1 13.4 6.9"/></svg>Connect messages</button>
+          <button type="button" data-train-mode="memory" aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="4.5" cy="14.5" r="2.5"/><circle cx="15.5" cy="5.5" r="2.5"/><path d="M6.6 13.1 13.4 6.9"/></svg>Choose what to remember</button>
         </div>
         <div id="night-decision" class="night-decision"><span id="night-value-label">Original platform</span> <strong id="night-value">06</strong></div>
       </header>
@@ -50,6 +51,11 @@
         <p id="night-question" class="night-intro">The last radio call said 07. Why did the 22:05 train leave from platform 06?</p>
         <p id="night-prompt">Pick a message to change its platform number or leave it out. Each try starts with the full log.</p>
       </div>
+      <ul class="night-rules">
+        <li><b class="rule-dispatch">Dispatch radio</b> requests a platform.</li>
+        <li><b class="rule-board">Station board</b> shows passengers a number. It doesn’t move the train.</li>
+        <li><b class="rule-clearance">Signal box</b> clears the platform when its number matches the latest request. The train leaves from the last cleared platform.</li>
+      </ul>
       <div class="night-chart"><svg id="night-plot" role="group" aria-label="Dispatch radio, station board and signal box messages over time" aria-describedby="night-prompt"></svg></div>
       <div id="night-inspector" class="night-inspector" role="group" aria-label="Selected message" hidden>
         <p id="night-stamp"></p>
@@ -57,7 +63,13 @@
         <button type="button" id="night-forget">Omit this message</button>
       </div>
       <div id="night-memory" hidden>
+        <div class="night-level" role="group" aria-label="Level"><span aria-hidden="true">Level</span>
+          <button type="button" data-level="keep" aria-pressed="true">Simple</button>
+          <button type="button" data-level="connect" aria-pressed="false">With connections</button>
+        </div>
         <div class="night-memory-controls"><span id="night-count"></span>
+          <button type="button" id="night-all">Keep all</button>
+          <button type="button" id="night-recent">Keep the last 2</button>
           <button type="button" id="night-keep" hidden>Keep on its own</button>
           <button type="button" id="night-test">Test memory</button>
           <button type="button" id="night-undo" disabled>Undo</button>
@@ -76,14 +88,19 @@
         <div class="night-comparison"><span id="night-recorded"></span> <span aria-hidden="true">→</span> <strong id="night-rerun"></strong></div>
         <p id="night-finding"></p>
       </div>
+      <div id="night-success" class="night-success" hidden>
+        <table class="night-compare">
+          <thead><tr><th scope="col">Memory</th><th scope="col">Messages</th><th scope="col">Platform</th></tr></thead>
+          <tbody id="night-compare-rows"></tbody>
+        </table>
+        <p>On the paper’s agents, PCMCI+ memory kept about 270 tokens of history per decision, down from about 34,600 for the full history, and gave the same prices in 93% of 384 decisions. With about 250 tokens of their most recent history instead, they matched none.</p>
+        <button type="button" id="night-level-up">Try it with connections</button>
+      </div>
       <div class="night-actions">
         <div class="night-history" role="group" aria-label="History controls">
           <button type="button" id="night-new"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 5h2.6c4.3 0 6.5 10 10.8 10h2.1m-3-3 3 3-3 3M2 15h2.6c1.9 0 3.4-1.9 4.9-4.3m1.8-3C12.6 6 13.9 5 15.4 5h2.1m-3-3 3 3-3 3"/></svg>New history</button>
           <button type="button" id="night-reset" disabled>Reset trial</button>
         </div>
-        <details id="night-rule" class="night-routing"><summary>How routing works</summary>
-          <p>A dispatch call proposes a platform. When the signal box sends that same number, the route is set. The train keeps its route until another proposal gets matching clearance. The station board shows passengers a platform number. In a memory you build, a signal clears a radio call only when you connect the two.</p>
-        </details>
       </div>
       <details id="night-trials" class="night-trials" hidden><summary>Your trials (<span id="night-trial-count">0</span>)</summary>
         <ol id="night-trial-list" reversed></ol>
@@ -135,7 +152,7 @@
               <section class="replay-history" aria-labelledby="replay-history-title">
                 <header><h5 id="replay-history-title">Last ten days</h5><span class="replay-legend"><i></i>Logged <span id="replay-raised-key"><i></i>Raised</span></span></header>
                 <div id="signal">
-                  <p class="replay-hint" id="replay-point-help">Select a point to inspect that day. Diamonds mark records PCMCI+ recovered.</p>
+                  <p class="replay-hint" id="replay-point-help">Select a point to inspect that day. Diamonds mark records <span class="term" tabindex="0" data-tip="A causal discovery method for time series. Here it finds which earlier records an agent’s price depends on.">PCMCI+</span> recovered.</p>
                   <div class="scrub-plot"><svg id="replay-trace" role="group" aria-label="Source history" aria-describedby="replay-point-help"></svg></div>
                   <div class="replay-reading"><div class="replay-day-nav" role="group" aria-label="Source history day"><button type="button" id="replay-prev" aria-label="Previous source day" title="Previous day">‹</button><output class="sample-day"></output><button type="button" id="replay-next" aria-label="Next source day" title="Next day">›</button></div><span id="replay-sample-price"></span></div>
                   <p id="replay-day-context"></p>
@@ -189,12 +206,12 @@
         <p class="loom-caption" id="loom-caption"></p>
       </section>
       <section class="pane" data-pane="cause" id="cause" hidden>
-        <header class="panel-heading"><h3>A draft can predict a price it never set</h3><p>In each world, Agent A uses approved quotes. Its drafts follow the same market. Slide between the logged relationship and the residuals after accounting for the records recovered by PCMCI+.</p></header>
+        <header class="panel-heading"><h3>A draft can predict a price it never set</h3><p>In each world, Agent A uses <span class="term" tabindex="0" data-tip="Quotes the agent is allowed to use. The authorized pricing rule uses these and the market index.">approved quotes</span>. Its <span class="term" tabindex="0" data-tip="Unapproved quotes. They are in the agent’s history, but the authorized rule doesn’t use them.">drafts</span> follow the same market. Slide between the logged relationship and the <span class="term" tabindex="0" data-tip="What is left of the price after removing the part the recovered records explain.">residuals</span> after accounting for the records recovered by <span class="term" tabindex="0" data-tip="A causal discovery method for time series. Here it finds which earlier records an agent’s price depends on.">PCMCI+</span>.</p></header>
         <div class="ctl"><span class="seg" id="cause-dept" role="group" aria-label="Price department"></span><span id="cause-world"></span></div>
         <div class="morph"><div class="plot" id="fig-morph"></div><div class="readout"><span id="morph-label"></span><strong class="big" id="morph-r"></strong><input type="range" id="morph" min="0" max="1" step="0.001" value="0" aria-label="Adjust for the recovered records"><div class="ends"><span>As logged</span><span>Adjusted</span></div><p id="morph-note"></p></div></div>
       </section>
       <section class="pane" data-pane="find" id="find" hidden>
-        <header class="panel-heading"><h3>Recover the settlement rule</h3><p>Search ten daily lags across quote sources, the market index and past prices. Shading shows raw correlation, an outline marks a selected cell, and a dot marks a cell in the agent’s assigned rule.</p></header>
+        <header class="panel-heading"><h3>Recover the settlement rule</h3><p>Search ten daily <span class="term" tabindex="0" data-tip="How many days before the decision a record was logged.">lags</span> across quote sources, the market index and past prices. Shading shows raw correlation, an outline marks a selected cell, and a dot marks a cell in the agent’s assigned rule.</p></header>
         <div class="ctl"><span class="seg" id="find-method" role="group" aria-label="Discovery method"></span></div>
         <div class="ctl"><span class="seg" id="find-agent" role="group" aria-label="Discovery agent"></span><span class="seg" id="find-dept" role="group" aria-label="Department"></span></div>
         <div class="plot" id="fig-grid"></div>

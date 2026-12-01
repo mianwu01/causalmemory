@@ -188,7 +188,8 @@ export function createTrainFigure(svg, onNode, onRemove, onArrival = () => {}) {
     hit.setAttribute("width", hitWidth);
     const isPending = entry.id === state.pending;
     const alone = !paired && Boolean(state.singles?.includes(entry.id));
-    const status = entry.retained ? "kept" : state.mode === "connect" ? "available to connect" : "omitted";
+    const status = entry.retained ? "kept" : state.mode === "connect" ? "available to connect"
+      : state.mode === "keep" ? "forgotten" : "omitted";
     const event = playback?.visited.get(entry.id);
     const message = describe(entry) + ", " + status + (paired ? ", connected" : "") + (alone ? " on its own" : "") + (isPending ? ", first endpoint" : "")
       + (event ? ", " + actionLabel(event) : "");

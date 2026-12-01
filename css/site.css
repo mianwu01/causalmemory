@@ -200,3 +200,6 @@ table.t{font-variant-numeric:tabular-nums}table.t tbody tr:hover{background:var(
   .card { background:var(--paper); }
 }
 @media(max-width:480px){.loom.narrow .cards{grid-template-columns:minmax(0,1fr);gap:6px}.loom.narrow .card{border-top:1px solid var(--rule);padding:10px}.loom.narrow .card ol{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.loom.narrow .card li{display:block;margin:0}.loom.narrow .card li .p,.loom.narrow .card li .note{display:block;margin-top:4px}}
+.term{position:relative;border-bottom:1px dotted currentColor;cursor:help}
+.term:hover::after,.term:focus::after{content:attr(data-tip);position:absolute;left:0;top:calc(100% + 6px);z-index:20;width:max-content;max-width:min(34ch,80vw);padding:7px 9px;border-radius:4px;background:var(--ink);color:var(--paper);font:450 13px/1.4 var(--sans);letter-spacing:0;text-transform:none;white-space:normal;pointer-events:none}
+.term:focus{outline:none}.term:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
