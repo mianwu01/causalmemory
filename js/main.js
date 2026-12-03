@@ -6,7 +6,7 @@ import { initCause } from "./cause.js";
 import { initAudit } from "./audit.js";
 import { initLab } from "./lab.js";
 import { initCase } from "./case.js";
-import { initNightTrain } from "./night-train.js";
+import { initLunch } from "./lunch.js";
 
 const tabs = [...document.querySelectorAll("[data-tab]")];
 const tabNames = tabs.map(a => a.dataset.tab);
@@ -207,7 +207,7 @@ async function boot() {
   else if (["cite","workbench"].includes(route())) document.getElementById(route()).scrollIntoView({block:"start",behavior:"instant"});
 }
 
-initNightTrain();
+initLunch();
 boot().catch(error => {
   const notice = $("#boot-error");
   notice.hidden = false;

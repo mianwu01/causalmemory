@@ -1,0 +1,329 @@
+/* Friday lunch: four notes, four memories, one order. */
+.lunch {
+  --tacos-bg: #fdf6b2; --tacos-ink: #723b13;
+  --pizza-bg: #fce8f3; --pizza-ink: #99154b;
+  --sushi-bg: #d5f5f6; --sushi-ink: #05505c;
+  --ramen-bg: #e1effe; --ramen-ink: #1e429f;
+  --curry-bg: #def7ec; --curry-ink: #03543f;
+  --same: #1a56db;
+  --different: #c81e1e;
+  --ours: color-mix(in srgb, var(--accent-bright) 7%, transparent);
+  border-top: 1px solid var(--edge);
+  padding-top: clamp(17px, 1.8vw, 27px);
+  color: var(--plot-ink);
+}
+.lunch [data-food="tacos"] { --food-bg: var(--tacos-bg); --food-ink: var(--tacos-ink); }
+.lunch [data-food="pizza"] { --food-bg: var(--pizza-bg); --food-ink: var(--pizza-ink); }
+.lunch [data-food="sushi"] { --food-bg: var(--sushi-bg); --food-ink: var(--sushi-ink); }
+.lunch [data-food="ramen"] { --food-bg: var(--ramen-bg); --food-ink: var(--ramen-ink); }
+.lunch [data-food="curry"] { --food-bg: var(--curry-bg); --food-ink: var(--curry-ink); }
+.lunch :is(button, select, a):focus-visible { outline: 2px solid var(--link); outline-offset: 3px; }
+
+.lunch h2 {
+  margin: 0;
+  font: 560 clamp(28px, 2.5vw, 38px)/1.08 var(--sans);
+  letter-spacing: -.05em;
+}
+.lunch-rule {
+  margin: 14px 0 0;
+  font: 540 clamp(17px, 1.44vw, 22px)/1.35 var(--sans);
+  letter-spacing: -.025em;
+}
+.lunch-setup {
+  max-width: 92ch;
+  margin: 6px 0 0;
+  color: var(--plot-muted);
+  font: 430 15px/1.5 var(--sans);
+}
+.lunch-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1.9fr) minmax(388px, 1fr);
+  align-items: start;
+  gap: clamp(26px, 3.6vw, 60px);
+  margin-top: clamp(22px, 2.4vw, 36px);
+}
+
+/* Food names. In a note the name is a menu, in an order it is plain text. */
+.lunch-food, .lunch-pick {
+  display: inline-block;
+  border-radius: 999px;
+  background: var(--food-bg);
+  color: var(--food-ink);
+  font-weight: 620;
+  line-height: 1.35;
+}
+.lunch-food { padding: 1px 10px; }
+.lunch-pick { position: relative; transition: box-shadow .16s; }
+.lunch-pick::after {
+  content: "";
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  width: 5px;
+  height: 5px;
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0;
+  transform: translateY(-75%) rotate(45deg);
+  pointer-events: none;
+}
+.lunch-pick:hover { box-shadow: 0 0 0 1.5px var(--food-ink); }
+.lunch-pick select {
+  appearance: none;
+  display: block;
+  margin: 0;
+  padding: 1px 24px 1px 10px;
+  border: 0;
+  border-radius: inherit;
+  background: none;
+  color: inherit;
+  font: inherit;
+}
+.lunch-pick option { background: var(--plot-paper); color: var(--plot-ink); }
+
+/* The comparison. Rows are notes in the order they arrived, columns are memories. */
+.lunch-grid {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: separate;
+  border-spacing: 0;
+  font: 450 15px/1.45 var(--sans);
+}
+.lunch-col { width: 104px; }
+.lunch-grid thead th {
+  padding: 10px 3px 11px;
+  vertical-align: bottom;
+  font-weight: 430;
+}
+.lunch-grid thead th b {
+  display: block;
+  font: 650 13px/1.25 var(--sans);
+  letter-spacing: -.015em;
+  white-space: nowrap;
+}
+.lunch-grid thead th span {
+  display: block;
+  margin-top: 3px;
+  color: var(--plot-muted);
+  font: 430 12px/1.3 var(--sans);
+}
+.lunch-grid thead .lunch-corner {
+  padding-left: 0;
+  color: var(--plot-muted);
+  font: 550 12px/1.3 var(--sans);
+  text-align: left;
+}
+.lunch-grid :is(tbody, tfoot) > tr > * { border-top: 1px solid var(--plot-rule); }
+.lunch-grid tfoot > tr > * { border-top-color: var(--plot-base); }
+.lunch-grid [scope="row"] {
+  padding: 11px 14px 11px 0;
+  font-weight: 450;
+  text-align: left;
+}
+.lunch-entry {
+  display: grid;
+  grid-template-columns: 46px minmax(0, 1fr);
+  align-items: baseline;
+}
+.lunch-day {
+  color: var(--plot-muted);
+  font: 500 12px/1.3 var(--mono);
+  letter-spacing: .03em;
+  text-transform: uppercase;
+}
+.lunch-note { text-wrap: balance; }
+.lunch-note b { display: block; margin-top: 2px; font-weight: 650; }
+.lunch-grid :is(th, td):nth-child(5) { background: var(--ours); }
+.lunch-grid thead th:nth-child(5) { border-radius: 10px 10px 0 0; }
+.lunch-grid thead th:nth-child(5) b { color: var(--accent); }
+.lunch-grid tfoot td:nth-child(5) { border-radius: 0 0 10px 10px; }
+
+/* A dot marks a kept note. The line carries it down to Friday's order. */
+.lunch-grid td {
+  --line: var(--plot-base);
+  --dot: var(--plot-muted);
+  position: relative;
+  padding: 0;
+  text-align: center;
+}
+.lunch-grid td:nth-child(5) { --line: var(--accent-bright); --dot: var(--accent); }
+.lunch-grid td:is(.is-kept, .is-through, [data-order])::before {
+  content: "";
+  position: absolute;
+  left: calc(50% - 1px);
+  top: -1px;
+  bottom: 0;
+  width: 2px;
+  background: var(--line);
+}
+.lunch-grid td.is-first::before { top: 50%; }
+.lunch-grid td.is-kept::after {
+  content: "";
+  position: absolute;
+  left: calc(50% - 6px);
+  top: calc(50% - 6px);
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--dot);
+  box-shadow: 0 0 0 3px var(--plot-paper);
+}
+.lunch-grid td:nth-child(5).is-kept::after { box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent-bright) 7%, var(--plot-paper)); }
+.lunch-grid td[data-order] {
+  padding: 18px 2px 13px;
+  vertical-align: top;
+}
+.lunch-grid td[data-order]::before { bottom: auto; height: 19px; }
+.lunch-verdict {
+  display: block;
+  margin-top: 5px;
+  color: var(--plot-muted);
+  font: 600 12px/1.25 var(--sans);
+}
+.lunch-verdict i { font-style: normal; }
+.lunch-verdict[data-verdict="same"] { color: var(--same); }
+.lunch-verdict[data-verdict="different"] { color: var(--different); }
+.lunch-legend { display: none; }
+
+.lunch-try {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin-top: 16px;
+  padding: 2px 0 2px 13px;
+  border-left: 3px solid var(--accent-bright);
+  font: 480 15px/1.5 var(--sans);
+}
+.lunch-try p { max-width: 68ch; margin: 0; }
+.lunch-try b { font-weight: 650; }
+#lunch-reset {
+  flex: none;
+  padding: 4px 10px;
+  border: 1px solid var(--edge);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--plot-ink);
+  font: 550 13px/1.3 var(--sans);
+  transition: background-color .16s;
+}
+#lunch-reset:hover { background: var(--panel); }
+
+/* Where the causal memory comes from: the agent's earlier weeks. */
+.lunch-why {
+  overflow-x: auto;
+  padding: 18px 20px 19px;
+  border-radius: 12px;
+  background: var(--panel);
+}
+.lunch-why h3 {
+  margin: 0;
+  font: 620 17px/1.3 var(--sans);
+  letter-spacing: -.02em;
+}
+.lunch-why p {
+  margin: 7px 0 0;
+  font: 430 14.5px/1.5 var(--sans);
+}
+.lunch-log {
+  width: 100%;
+  margin-top: 13px;
+  border-collapse: collapse;
+  font: 450 12.5px/1.3 var(--sans);
+}
+.lunch-log :is(th, td) { padding: 5px 4px 5px 0; text-align: left; white-space: nowrap; }
+.lunch-log thead th { padding-top: 0; color: var(--plot-muted); font-weight: 550; }
+.lunch-log tbody th { color: var(--plot-muted); font-weight: 450; }
+.lunch-log tbody > tr > * { border-top: 1px solid var(--edge); }
+.lunch-log :is(th, td):last-child { padding-left: 10px; padding-right: 0; border-left: 1px solid var(--edge); }
+.lunch-log thead :is(th:nth-child(2), th:last-child) { color: var(--plot-ink); }
+.lunch-log .lunch-food { padding-inline: 8px; }
+.lunch-log + p { margin-top: 12px; }
+
+.lunch-bridge {
+  margin-top: clamp(22px, 2.5vw, 36px);
+  padding-top: 13px;
+  border-top: 1px solid var(--plot-rule);
+  font: 450 15px/1.5 var(--sans);
+}
+.lunch-bridge p { max-width: 96ch; margin: 0 0 5px; }
+.lunch-bridge a { color: var(--link); text-decoration: underline; text-underline-offset: 3px; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .lunch-food.is-new { animation: lunch-arrives .3s ease-out; }
+  @keyframes lunch-arrives {
+    from { opacity: .3; transform: translateY(4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+}
+@media (prefers-color-scheme: dark) {
+  .lunch {
+    --tacos-bg: #633112; --tacos-ink: #fce96a;
+    --pizza-bg: #751a3d; --pizza-ink: #f8b4d9;
+    --sushi-bg: #014451; --sushi-ink: #7edce2;
+    --ramen-bg: #233876; --ramen-ink: #a4cafe;
+    --curry-bg: #014737; --curry-ink: #84e1bc;
+    --same: #76a9fa;
+    --different: #f98080;
+    --ours: color-mix(in srgb, var(--accent-bright) 13%, transparent);
+  }
+  .lunch-grid td:nth-child(5).is-kept::after { box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent-bright) 13%, var(--plot-paper)); }
+}
+@media (max-width: 1259px) {
+  .lunch-col { width: 92px; }
+  .lunch-grid thead th b { white-space: normal; }
+}
+@media (max-width: 1180px) {
+  .lunch-grid thead th b { white-space: nowrap; }
+  .lunch-body { grid-template-columns: minmax(0, 1fr); }
+  .lunch-col { width: clamp(104px, 13vw, 132px); }
+  .lunch-log { max-width: 520px; }
+}
+@media (max-width: 600px) {
+  .lunch-setup { font-size: 14.5px; }
+  .lunch-grid { font-size: 14.5px; }
+  .lunch-col { width: 50px; }
+  .lunch-grid thead th { padding-inline: 1px; }
+  .lunch-grid thead th b { font-size: 11.5px; letter-spacing: -.03em; white-space: normal; }
+  .lunch-grid thead th span { display: none; }
+  .lunch-grid [scope="row"] { padding-right: 8px; }
+  .lunch-entry { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+  .lunch-grid td[data-order] { padding-inline: 0; }
+  .lunch-grid td[data-order] .lunch-food { padding-inline: 6px; font-size: 13px; }
+  .lunch-verdict i { font-size: 15px; }
+  .lunch-verdict[data-verdict]:not([data-verdict="reference"]) span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .lunch-verdict[data-verdict="reference"] { font-size: 10.5px; font-weight: 500; }
+  .lunch-legend {
+    display: grid;
+    gap: 3px;
+    margin: 12px 0 0;
+    color: var(--plot-muted);
+    font: 430 13px/1.4 var(--sans);
+  }
+  .lunch-legend div { display: flex; flex-wrap: wrap; gap: 0 5px; }
+  .lunch-legend dt { color: var(--plot-ink); font-weight: 620; }
+  .lunch-legend dd { margin: 0; }
+  .lunch-why { padding: 15px 14px 16px; }
+  .lunch-log { font-size: 12px; }
+  .lunch-log .lunch-food { padding-inline: 6px; }
+}
+@media (forced-colors: active) {
+  .lunch-food, .lunch-pick { border: 1px solid CanvasText; }
+  .lunch-grid td.is-kept::after { background: CanvasText; }
+  .lunch-grid td::before { background: CanvasText !important; }
+}
+@media (max-width: 380px) {
+  .lunch-why { padding-inline: 12px; }
+  .lunch-log { font-size: 11.5px; }
+  .lunch-log :is(th, td) { padding-right: 2px; }
+  .lunch-log :is(th, td):last-child { padding-left: 6px; }
+  .lunch-log .lunch-food { padding-inline: 5px; }
+}
+@media (max-width: 340px) {
+  .lunch-col { width: 46px; }
+}

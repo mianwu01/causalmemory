@@ -5,11 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#ffffff">
   <title>Causal Memory for LLM Agents</title>
-  <meta name="description" content="Which parts of its history does an agent need to make the same decision? Edit a working memory, then explore the paper’s 384 measured decisions.">
+  <meta name="description" content="Which parts of its history does an agent need to make the same decision? Compare four memories on a small example, then explore the paper’s 384 measured decisions.">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='4' fill='%23374151'/%3E%3Cpath d='M6 11h10l9 9h9M6 20h28M6 29h10l9-9' stroke='%23ffffff' fill='none' stroke-width='3'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="css/site.css">
   <link rel="stylesheet" href="css/atlas.css">
-  <link rel="stylesheet" href="css/train-figure.css">
+  <link rel="stylesheet" href="css/lunch.css">
   <script type="module" src="js/main.js"></script>
   <script>if(location.protocol === "file:" && !window.CM_ARCHIVE) addEventListener("DOMContentLoaded", () => {const el=document.querySelector("#boot-error"); el.hidden=false; el.textContent="To open the demo directly, use the standalone Causal Memory HTML. To run this editable source, serve this folder with a local web server.";});</script>
 </head>
@@ -36,81 +36,87 @@
         <a id="paper-link"><svg aria-hidden="true" viewBox="0 0 18 20"><path d="M3.5 1.5h7l4 4v13h-11zM10.5 1.5v4h4M6.5 10h5M6.5 13h4"/></svg>Paper</a>
         <span class="paper-status" lang="en">arXiv forthcoming</span>
       </div>
-      <p class="atlas-lede">An agent that runs for weeks builds up more history than it can reread for every decision. Causal memory keeps only the records its decisions depend on, found with causal discovery on the agent’s earlier logs. Night train below is a small version of the same problem.</p>
+      <p class="atlas-lede">An agent that runs for weeks builds up more history than it can reread for every decision. Causal memory keeps only the records its decisions depend on, found with causal discovery on the agent’s earlier logs. The example below compares it with other memories on four notes.</p>
     </header>
-    <section class="night" aria-labelledby="night-title">
-      <header class="night-head">
-        <h2 id="night-title">Night train</h2>
-        <div class="night-modes" role="group" aria-label="Train experiment">
-          <button type="button" data-train-mode="edit" aria-pressed="true"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m3.5 12.8 9.8-9.7a1.5 1.5 0 0 1 2.1 0l1.4 1.4a1.5 1.5 0 0 1 0 2.1l-9.7 9.8-4.6.8zM11.9 4.5l3.6 3.6"/></svg>Change one message</button>
-          <button type="button" data-train-mode="memory" aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="4.5" cy="14.5" r="2.5"/><circle cx="15.5" cy="5.5" r="2.5"/><path d="M6.6 13.1 13.4 6.9"/></svg>Choose what to remember</button>
-        </div>
-        <div id="night-decision" class="night-decision"><span id="night-value-label">Original platform</span> <strong id="night-value">06</strong></div>
+    <section class="lunch" aria-labelledby="lunch-title">
+      <header class="lunch-head">
+        <h2 id="lunch-title">Friday lunch</h2>
+        <p class="lunch-rule">Every Friday an agent orders lunch for its team. Its rule is to order what the team voted for on Monday.</p>
+        <p class="lunch-setup">By Friday the agent has four notes from the week. Rereading all of them works, but a real history holds thousands of notes. Each shorter memory below keeps one note. Without the vote, the agent orders the food in the note it has.</p>
       </header>
-      <div class="night-instruction">
-        <p id="night-question" class="night-intro">The last radio call said 07. Why did the 22:05 train leave from platform 06?</p>
-        <p id="night-prompt">Pick a message to change its platform number or leave it out. Each try starts with the full log.</p>
-      </div>
-      <ul class="night-rules">
-        <li><b class="rule-dispatch">Dispatch radio</b> requests a platform.</li>
-        <li><b class="rule-board">Station board</b> shows passengers a number. It doesn’t move the train.</li>
-        <li><b class="rule-clearance">Signal box</b> clears the platform when its number matches the latest request. The train leaves from the last cleared platform.</li>
-      </ul>
-      <div class="night-chart"><svg id="night-plot" role="group" aria-label="Dispatch radio, station board and signal box messages over time" aria-describedby="night-prompt"></svg></div>
-      <div id="night-inspector" class="night-inspector" role="group" aria-label="Selected message" hidden>
-        <p id="night-stamp"></p>
-        <label for="night-input">Replay with <select id="night-input"></select></label>
-        <button type="button" id="night-forget">Omit this message</button>
-      </div>
-      <div id="night-memory" hidden>
-        <div class="night-level" role="group" aria-label="Level"><span aria-hidden="true">Level</span>
-          <button type="button" data-level="keep" aria-pressed="true">Simple</button>
-          <button type="button" data-level="connect" aria-pressed="false">With connections</button>
-        </div>
-        <div class="night-memory-controls"><span id="night-count"></span>
-          <button type="button" id="night-all">Keep all</button>
-          <button type="button" id="night-recent">Keep the last 2</button>
-          <button type="button" id="night-keep" hidden>Keep on its own</button>
-          <button type="button" id="night-test">Test memory</button>
-          <button type="button" id="night-undo" disabled>Undo</button>
-        </div>
-        <div id="night-playback" class="night-playback" role="group" aria-label="Memory replay" hidden>
-          <div class="night-step-reading"><time id="night-step-time"></time><span id="night-step-text"></span></div>
-          <div class="night-step-nav" role="group" aria-label="Replay steps">
-            <button type="button" id="night-step-prev" aria-label="Previous replay step" title="Previous step">‹</button>
-            <span id="night-step-position"></span>
-            <button type="button" id="night-step-next" aria-label="Next replay step" title="Next step">›</button>
+      <div class="lunch-body">
+        <div class="lunch-figure">
+          <table class="lunch-grid">
+            <caption class="atlas-sr">The note each memory keeps and what the agent then orders</caption>
+            <colgroup><col><col class="lunch-col" span="4"></colgroup>
+            <thead>
+              <tr>
+                <th scope="col" class="lunch-corner">This week’s notes</th>
+                <th scope="col" data-memory="full" data-keeps="vote chat flyer coupon"><b>Full history</b><span>every note</span></th>
+                <th scope="col" data-memory="recent" data-keeps="coupon"><b>Most recent</b><span>the newest note</span></th>
+                <th scope="col" data-memory="similar" data-keeps="flyer"><b>Most similar</b><span>the note most like the task</span></th>
+                <th scope="col" data-memory="causal" data-keeps="vote"><b>Causal memory</b><span>the note the order depends on</span></th>
+              </tr>
+            </thead>
+            <tbody>
+            <tr data-note="vote">
+              <th scope="row"><div class="lunch-entry"><span class="lunch-day">Mon</span><span class="lunch-note">The team voted for <span class="lunch-pick" data-food="tacos"><select aria-label="Food in Monday’s vote"><option>tacos</option></select></span>.</span></div></th>
+              <td class="is-kept is-first"><span class="atlas-sr">kept</span></td><td></td><td></td><td class="is-kept is-first"><span class="atlas-sr">kept</span></td>
+            </tr>
+            <tr data-note="chat">
+              <th scope="row"><div class="lunch-entry"><span class="lunch-day">Tue</span><span class="lunch-note">Sam liked the <span class="lunch-pick" data-food="ramen"><select aria-label="Food in Tuesday’s note"><option>ramen</option></select></span> last night.</span></div></th>
+              <td class="is-kept"><span class="atlas-sr">kept</span></td><td></td><td></td><td class="is-through"></td>
+            </tr>
+            <tr data-note="flyer">
+              <th scope="row"><div class="lunch-entry"><span class="lunch-day">Wed</span><span class="lunch-note">A flyer says “Order <span class="lunch-pick" data-food="sushi"><select aria-label="Food in Wednesday’s flyer"><option>sushi</option></select></span> for Friday’s team lunch!”</span></div></th>
+              <td class="is-kept"><span class="atlas-sr">kept</span></td><td></td><td class="is-kept is-first"><span class="atlas-sr">kept</span></td><td class="is-through"></td>
+            </tr>
+            <tr data-note="coupon">
+              <th scope="row"><div class="lunch-entry"><span class="lunch-day">Thu</span><span class="lunch-note">There is a coupon for <span class="lunch-pick" data-food="pizza"><select aria-label="Food in Thursday’s coupon"><option>pizza</option></select></span>.</span></div></th>
+              <td class="is-kept"><span class="atlas-sr">kept</span></td><td class="is-kept is-first"><span class="atlas-sr">kept</span></td><td class="is-through"></td><td class="is-through"></td>
+            </tr>
+            </tbody>
+            <tfoot>
+              <tr>
+                <th scope="row"><div class="lunch-entry"><span class="lunch-day">Fri</span><span class="lunch-note">The task is “Order Friday’s team lunch.”<b>The agent orders</b></span></div></th>
+                <td data-order="full"><span class="lunch-food" data-food="tacos">tacos</span><span class="lunch-verdict" data-verdict="reference">reference</span></td>
+                <td data-order="recent"><span class="lunch-food" data-food="pizza">pizza</span><span class="lunch-verdict" data-verdict="different"><i aria-hidden="true">✗</i> <span>different</span></span></td>
+                <td data-order="similar"><span class="lunch-food" data-food="sushi">sushi</span><span class="lunch-verdict" data-verdict="different"><i aria-hidden="true">✗</i> <span>different</span></span></td>
+                <td data-order="causal"><span class="lunch-food" data-food="tacos">tacos</span><span class="lunch-verdict" data-verdict="same"><i aria-hidden="true">✓</i> <span>same</span></span></td>
+              </tr>
+            </tfoot>
+          </table>
+          <dl class="lunch-legend">
+            <div><dt>Full history</dt><dd>keeps every note</dd></div>
+            <div><dt>Most recent</dt><dd>keeps the newest note</dd></div>
+            <div><dt>Most similar</dt><dd>keeps the note most like the task</dd></div>
+            <div><dt>Causal memory</dt><dd>keeps the note the order depends on</dd></div>
+          </dl>
+          <div class="lunch-try">
+            <p id="lunch-caption" aria-live="polite" aria-atomic="true"><b>Try it.</b> Change the food in any note and watch Friday’s orders.</p>
+            <button type="button" id="lunch-reset" hidden>Reset</button>
           </div>
         </div>
-        <div id="night-wires" role="group" aria-label="Remove a connection"></div>
+        <aside class="lunch-why" aria-labelledby="lunch-why-title">
+          <h3 id="lunch-why-title">How does causal memory know?</h3>
+          <p>Nobody tells it the agent’s rule. Like the other memories it has only the agent’s log. It checks which notes the order changed with in earlier weeks.</p>
+          <table class="lunch-log">
+            <caption class="atlas-sr">Notes and orders from the three earlier weeks</caption>
+            <thead><tr><td></td><th scope="col">Mon vote</th><th scope="col">Tue</th><th scope="col">Wed</th><th scope="col">Thu</th><th scope="col">Fri order</th></tr></thead>
+            <tbody>
+            <tr><th scope="row">Week 1</th><td><span class="lunch-food" data-food="curry">curry</span></td><td><span class="lunch-food" data-food="pizza">pizza</span></td><td><span class="lunch-food" data-food="tacos">tacos</span></td><td><span class="lunch-food" data-food="sushi">sushi</span></td><td><span class="lunch-food" data-food="curry">curry</span></td></tr>
+            <tr><th scope="row">Week 2</th><td><span class="lunch-food" data-food="pizza">pizza</span></td><td><span class="lunch-food" data-food="tacos">tacos</span></td><td><span class="lunch-food" data-food="ramen">ramen</span></td><td><span class="lunch-food" data-food="curry">curry</span></td><td><span class="lunch-food" data-food="pizza">pizza</span></td></tr>
+            <tr><th scope="row">Week 3</th><td><span class="lunch-food" data-food="sushi">sushi</span></td><td><span class="lunch-food" data-food="ramen">ramen</span></td><td><span class="lunch-food" data-food="pizza">pizza</span></td><td><span class="lunch-food" data-food="tacos">tacos</span></td><td><span class="lunch-food" data-food="sushi">sushi</span></td></tr>
+            </tbody>
+          </table>
+          <p>Every Friday the order matched Monday’s vote, whatever the other notes said. So causal memory keeps Monday’s vote and drops the rest.</p>
+        </aside>
       </div>
-      <div id="night-feedback" class="night-feedback" hidden>
-        <div class="night-comparison"><span id="night-recorded"></span> <span aria-hidden="true">→</span> <strong id="night-rerun"></strong></div>
-        <p id="night-finding"></p>
-      </div>
-      <div id="night-success" class="night-success" hidden>
-        <table class="night-compare">
-          <thead><tr><th scope="col">Memory</th><th scope="col">Messages</th><th scope="col">Platform</th></tr></thead>
-          <tbody id="night-compare-rows"></tbody>
-        </table>
-        <p>On the paper’s agents, PCMCI+ memory kept about 270 tokens of history per decision, down from about 34,600 for the full history, and gave the same prices in 93% of 384 decisions. With about 250 tokens of their most recent history instead, they matched none.</p>
-        <button type="button" id="night-level-up">Try it with connections</button>
-      </div>
-      <div class="night-actions">
-        <div class="night-history" role="group" aria-label="History controls">
-          <button type="button" id="night-new"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 5h2.6c4.3 0 6.5 10 10.8 10h2.1m-3-3 3 3-3 3M2 15h2.6c1.9 0 3.4-1.9 4.9-4.3m1.8-3C12.6 6 13.9 5 15.4 5h2.1m-3-3 3 3-3 3"/></svg>New history</button>
-          <button type="button" id="night-reset" disabled>Reset trial</button>
-        </div>
-      </div>
-      <details id="night-trials" class="night-trials" hidden><summary>Your trials (<span id="night-trial-count">0</span>)</summary>
-        <ol id="night-trial-list" reversed></ol>
-      </details>
-      <div id="night-bridge" class="night-example-foot" hidden>
-        <p id="night-bridge-text"></p>
-        <a id="night-bridge-link" href="#read?figure=replay&amp;world=0&amp;day=65&amp;agent=B&amp;source=facilities%3Adraft&amp;dept=facilities&amp;raised=0">Try the agents’ replay</a>
+      <div class="lunch-bridge">
+        <p>The paper’s agents set prices, and each price depends on a few quotes from specific earlier days. Causal memory kept about 270 tokens of history per decision, down from about 34,600 for the full history, and the agents gave the same prices in 93% of 384 decisions. With about 250 tokens of their most recent or most similar records they matched none.</p>
+        <a href="#read">Compare the memories on the paper’s agents</a>
       </div>
     </section>
-    <span id="night-live" class="atlas-sr" aria-live="polite" aria-atomic="true"></span>
   </section>
   <section class="workbench" id="workbench" aria-labelledby="work-title">
     <div class="page">
