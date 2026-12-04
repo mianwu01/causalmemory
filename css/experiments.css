@@ -44,9 +44,12 @@
 .exp-prose sub { font-size: .72em; line-height: 0; }
 .exp-prose .shift { max-width: 760px; margin: 16px 0 20px; }
 .exp-prose .shift th:first-child { width: 20%; }
-.exp-prose .theory-eq { margin: 20px 0; padding-left: 2ch; font-size: clamp(19px, 1.7vw, 23px); line-height: 1.4; white-space: nowrap; overflow-x: auto; }
+.exp-prose .theory-eq { margin: 20px 0; padding-left: 2ch; font-size: clamp(19px, 1.7vw, 23px); line-height: 1.4; white-space: nowrap; }
 .exp-prose .theory-eq b { font-style: normal; }
 .exp-prose .theory-eq .rel { padding-inline: .45em; font-style: normal; }
 @media (prefers-color-scheme: dark) {
   #theory { --exp-accent: #bd9cff; --exp-tint: #221c32; }
 }
+
+/* Theory, Evaluation and Citation share one column in the middle of the page, as wide as the 82ch paragraphs. */
+:is(#theory, #workbench) > .page > *, #cite > * { width: 100%; max-width: 41rem; margin-inline: auto; }
