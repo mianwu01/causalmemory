@@ -15,7 +15,7 @@ export function auditStats(idx, m) {
     const v = [...A].some(s => channelOf(s) === "draft"), vh = [...S].some(s => channelOf(s) === "draft");
     vtp += v && vh; vfp += vh && !v; vfn += v && !vh;
   }
-  return { n, prec: tp / sel, rec: tp / act, exact: exact / n, ue: ud ? un / ud : null, f1: 2 * vtp / (2 * vtp + vfp + vfn) };
+  return { n, found: tp, active: act, falsePositives: sel - tp, prec: tp / sel, rec: tp / act, exact: exact / n, ue: ud ? un / ud : null, f1: 2 * vtp / (2 * vtp + vfp + vfn) };
 }
 
 export function initAudit(man, idx, onPick) {

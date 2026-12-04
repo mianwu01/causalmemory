@@ -31,21 +31,21 @@ function outcome(agent, focused, raised, result) {
   const note = !raised ? "Logged price" : !result.valid ? result.reason
     : result.change === 0 ? "Unchanged" : signed(result.change, money);
   const before = raised && result.before !== null
-    ? `<span class="replay-before">${money(result.before)} <span aria-hidden="true">→</span></span>` : "";
-  const price = display === null ? "—" : money(display);
+    ? `<span class="replay-before">$${money(result.before)} <span aria-hidden="true">→</span></span>` : "";
+  const price = display === null ? "—" : "$" + money(display);
   const label = `Agent ${agent}. ${raised ? "Source raised" : "As logged"}: ${price}. ${note}. Inspect recovered inputs.`;
   return `<button type="button" class="outcome" data-case-agent="${agent}" aria-pressed="${focused}" aria-label="${esc(label)}">
     <span class="replay-agent">Agent ${agent}</span><span class="replay-prices">${before}<strong class="metric">${price}</strong></span>
     <span class="delta-note${changed ? " changed" : ""}">${esc(note)}</span></button>`;
 }
 
-function renderEvidence(loom, state, records, outcomes) {
+function renderEvidence(data, state, records, outcomes) {
   const rows = AGENTS.map(agent => {
     const r = outcomes[agent];
     return `<tr><th scope="row">Agent ${agent}</th><td>${records[agent].length ? "Moves" : "Holds"}</td><td>${r.before === null ? "—" : money(r.before)}</td><td>${r.valid ? money(r.after) : esc(r.reason)}</td></tr>`;
   }).join("");
   const replies = AGENTS.map(agent => {
-    const r = outcomes[agent], c = loom.c[agent];
+    const r = outcomes[agent], c = data.decisions[agent];
     const lines = records[agent].map(record => record.text);
     return `<h6>Agent ${agent}</h6><pre>${esc([
       "PCMCI+ records for " + DEPT_LABEL[state.dept] + " from this source", ...(lines.length ? lines : ["No recovered input from this source."]),
@@ -151,6 +151,7 @@ export function initCase(onChange) {
   outcomesList.onclick = event => {
     const button = event.target.closest("[data-case-agent]");
     if (!button) return;
+    $("#timeline").open = true;
     onChange({ agent: button.dataset.caseAgent });
   };
   function inspectDay(index, commit = true) {
@@ -220,18 +221,18 @@ export function initCase(onChange) {
     panel.hidden = !panel.hidden;
     $("#evidence-toggle").setAttribute("aria-expanded", String(!panel.hidden));
     $("#evidence-toggle").textContent = panel.hidden ? "Inspect replay" : "Close replay details";
-    if (!panel.hidden && current) renderEvidence(current.loom, current, current.records, current.outcomes);
+    if (!panel.hidden && current) renderEvidence(current.data, current, current.records, current.outcomes);
   };
 
-  return function update(loom, state) {
+  return function update(data, state) {
     const { source, dept, raised, agent, t } = state;
-    const deployment = loom.d[agent];
+    const deployment = data.deployments[agent];
     const days = deployment.days.filter(day => day.t >= t - 10 && day.t < t)
       .map(day => ({ t: day.t, value: source === MARKET ? day.market : day.q[source] }));
     const records = {}, outcomes = {};
     for (const id of AGENTS) {
-      records[id] = recoveredInputs(loom.d[id], loom.c[id], source, dept);
-      outcomes[id] = replayResult(loom.c[id], source, dept);
+      records[id] = recoveredInputs(data.deployments[id], data.decisions[id], source, dept);
+      outcomes[id] = replayResult(data.decisions[id], source, dept);
     }
     const delta = outcomes[agent].replay.delta;
     const key = [deployment.id, t, source, dept].join("|");
@@ -242,10 +243,13 @@ export function initCase(onChange) {
       selectionKey = key;
     }
     const animateRise = current?.raised === false && raised && current.source === source && current.t === t;
-    current = { ...state, loom, days, delta, records, outcomes };
+    current = { ...state, data, days, delta, records, outcomes };
     sourceMenu.value = source; deptMenu.value = dept;
-    $("#case-location").textContent = envName(state.env) + " / Day " + t;
-    $("#increment").textContent = source === MARKET ? delta.toFixed(0) + " points" : money(delta);
+    const order = state.openingOrder ? "the opening order" : "the order from " + envName(state.env) + ", day " + t;
+    const increment = source === MARKET ? delta.toFixed(0) + " points" : "$" + money(delta);
+    $("#replay-intro").textContent = "Replay " + order + " with every earlier " + sourceLabel(source) + " raised by " + increment +
+      ". Compare the two agents’ " + DEPT_LABEL[dept] + " unit prices.";
+    $("#raise-source").textContent = source === MARKET ? "Raise the market index" : "Raise the " + source.split(":")[1] + " quotes";
     $("#replay-raised-key").hidden = !raised;
     const focusedAgent = outcomesList.contains(document.activeElement) && document.activeElement.dataset.caseAgent;
     outcomesList.innerHTML = AGENTS.map(id => outcome(id, id === agent, raised, outcomes[id])).join("");
@@ -255,9 +259,7 @@ export function initCase(onChange) {
     recordDays.innerHTML = records[agent].length ? records[agent].map(record =>
       `<button type="button" data-case-day="${record.t}" aria-pressed="false" title="Inspect ${esc(record.rid)}">Day ${record.t}</button>`).join("")
       : '<span class="rp-empty">No recovered input from this source.</span>';
-    const counts = loom.reads[agent];
-    $("#inspect-inputs").textContent = `Inspect the ${counts.nCausal} of ${counts.nFull} records kept for Agent ${agent}`;
     drawTrace(animateRise);
-    if (!panel.hidden) renderEvidence(loom, current, records, outcomes);
+    if (!panel.hidden) renderEvidence(data, current, records, outcomes);
   };
 }

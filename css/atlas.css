@@ -81,7 +81,7 @@
   gap: clamp(15px, 2vw, 32px);
   padding-top: clamp(17px, 1.8vw, 27px);
 }
-.night h2 {
+.night-head > h2 {
   margin: 0;
   font: 560 clamp(28px, 2.5vw, 38px)/1.08 var(--sans);
   letter-spacing: -.05em;
@@ -332,7 +332,7 @@
     gap: 12px 8px;
     padding-top: 15px;
   }
-  .night h2 { grid-area: title; }
+  .night-head > :is(h2,h3) { grid-area: title; }
   .night-modes { grid-area: modes; justify-self: start; }
   .night .night-decision { grid-area: result; }
   .night-modes button { min-height: 30px; }

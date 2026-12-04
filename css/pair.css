@@ -1,0 +1,227 @@
+/* "Two agents, one order". The section sits inside .atlas and shares the
+   Night train palette, controls and rail drawing (css/atlas.css, css/train-figure.css). */
+.pair {
+  border-top: 0;
+  scroll-margin-top: 12px;
+  --pair-text: #111;
+  --pair-detail: #374151;
+  --pair-type: Georgia, "Times New Roman", serif;
+  color: var(--pair-text);
+}
+.pair + .night { margin-top: clamp(30px, 3.6vw, 56px); }
+.pair .night-head { column-gap: 22px; border-top: 1px solid var(--train-tool-edge); }
+.pair #pair-title { font: 600 clamp(25px, 2.1vw, 32px)/1.14 var(--pair-type); letter-spacing: -.04em; }
+.pair .night-instruction { margin: 12px 0 19px; }
+.pair .night-intro { color: var(--pair-text); font: 400 clamp(17px, 1.35vw, 20px)/1.4 var(--pair-type); letter-spacing: 0; }
+.pair .night-decision { color: var(--pair-text); font-family: var(--pair-type); }
+.pair .night-decision strong { font: 600 clamp(25px, 2.35vw, 34px)/1.1 var(--pair-type); font-variant-numeric: lining-nums tabular-nums; letter-spacing: -.035em; }
+#pair-value-short { display: none; }
+
+.pair-brief {
+  display: grid;
+  grid-template-columns: minmax(0, .84fr) minmax(0, 1.16fr);
+  gap: 10px clamp(20px, 3vw, 46px);
+  margin: 0 0 20px;
+}
+.pair-card {
+  min-width: 0;
+  padding: 12px 0 0;
+  border-top: 1px solid var(--train-tool-edge);
+}
+.pair-card h4 svg { color: var(--dispatch); }
+.pair-locked h4 svg { color: var(--board); }
+.pair-card h4 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 9px;
+  margin: 0 0 7px;
+  color: var(--pair-text);
+  font: 700 15px/1.35 var(--pair-type);
+  letter-spacing: -.015em;
+}
+.pair-card h4 svg {
+  flex: none;
+  align-self: center;
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.pair-card h4 span + span, .pair-card h4 > span:only-of-type { color: var(--pair-detail); font: 400 14px/1.4 var(--pair-type); letter-spacing: 0; }
+#pair-rule-toggle { display: inline-flex; align-items: center; gap: 9px; min-height: 24px; margin: -2px 0; padding: 0; background: transparent; border: 0; color: inherit; font: inherit; }
+#pair-rule-toggle:hover #pair-rule-title { text-decoration: underline; text-underline-offset: 3px; }
+#pair-rule-toggle:focus-visible { outline: 2px solid var(--board); outline-offset: 3px; }
+#pair-rule-toggle[aria-expanded="false"] .pair-eye-icon,
+#pair-rule-toggle[aria-expanded="true"] .pair-lock-icon { display: none; }
+#pair-rule-details { margin-top: 6px; }
+.pair-card p { margin: 0; color: var(--pair-text); font: 400 clamp(16px, 1.18vw, 18px)/1.48 var(--pair-type); }
+.pair-card .pair-sum {
+  margin-top: 8px;
+  border-left: 2px solid var(--board);
+  padding-left: 9px;
+  color: var(--pair-text);
+  font: 500 14px/1.5 var(--mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -.02em;
+}
+.pair-sum b { color: var(--train-selected); font-weight: 700; }
+.pair-card .pair-flagged { margin-top: 6px; color: var(--wire-d); font: 560 13px/1.4 var(--sans); letter-spacing: 0; }
+
+.pair-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  padding: 12px 0;
+  border-top: 1px solid var(--plot-rule);
+}
+.pair-label { color: var(--pair-text); font: 600 15px/1.4 var(--pair-type); }
+.pair-count { color: var(--train-selected); font: 600 14px/1.4 var(--pair-type); font-variant-numeric: lining-nums tabular-nums; }
+.pair .night-modes { gap: 5px; padding: 0; border: 0; background: transparent; flex-wrap: wrap; }
+.pair .night-modes button {
+  min-height: 32px;
+  padding-inline: 12px;
+  color: var(--pair-text);
+  background: var(--plot-paper);
+  border-color: var(--train-tool-edge);
+  font: 400 14px/1.3 var(--pair-type);
+  letter-spacing: 0;
+}
+.pair .night-modes button[aria-pressed="true"] { color: var(--train-selected); border-color: var(--train-selected); }
+.pair .night-head .night-modes button[aria-pressed="true"] { color: var(--plot-paper); background: var(--plot-ink); border-color: var(--plot-ink); }
+.pair-finding { margin: 0 0 13px; padding: 5px 0 5px 13px; color: var(--pair-text); font: 400 16px/1.5 var(--pair-type); }
+#pair-method-label { flex-basis: 100%; margin: 0; }
+.pair-steps { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+.pair-steps[hidden], #pair-axes[hidden] { display: none; }
+.pair-steps button { padding: 5px 7px; font: 400 14px/1.4 var(--pair-type); font-variant-numeric: lining-nums; color: var(--pair-text); border-bottom: 2px solid transparent; }
+.pair-steps button[aria-current="step"] { color: var(--train-selected); border-bottom-color: currentColor; }
+.pair-steps button:hover { text-decoration: underline; }
+#pair-axes { display: block; margin: 4px 0 0; font: 400 13px/1.4 var(--pair-type); }
+.pair-replay { margin-top: 4px; padding-top: 12px; border-top: 1px solid var(--plot-rule); }
+.pair-replay-result { flex: 1 1 34ch; color: var(--pair-text); font: 400 15px/1.45 var(--pair-type); }
+.pair-replay:has([data-pair-raised="true"][aria-pressed="true"]) .pair-replay-result { color: var(--plot-ink); }
+.pair-foot {
+  padding-top: 12px;
+  border-top: 1px solid var(--plot-rule);
+  color: var(--plot-ink);
+  font: 400 15px/1.5 var(--pair-type);
+}
+.pair-foot p { max-width: 78ch; margin: 0 0 5px; }
+.pair-foot nav { display: flex; flex-wrap: wrap; gap: 3px 22px; }
+.pair-foot a { color: var(--dispatch); text-decoration: underline; text-underline-offset: 3px; }
+.night-context { max-width: 74ch; margin: 12px 0 0; color: var(--plot-muted); font: 430 14px/1.45 var(--sans); }
+
+/* The ledger figure. */
+.pair .night-chart { overflow-x: auto; overscroll-behavior-x: contain; }
+.pair .night-chart:focus-visible { outline: 2px solid var(--dispatch); outline-offset: -2px; }
+#pair-plot.train-figure {
+  display: block;
+  width: 100%;
+  min-width: 650px;
+  height: var(--tf-height, 250px);
+  overflow: visible;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.pair-figure [data-track="approved"] { --tf-track: var(--dispatch); --tf-border: #76a9fa; --tf-fill: #c3ddfd; --tf-hover: #a4cafe; }
+.pair-figure [data-track="draft"] { --tf-track: var(--board); --tf-border: #ac94fa; --tf-fill: #dcd7fe; --tf-hover: #cabffd; }
+.pair-figure .pair-chip { cursor: default; pointer-events: none; }
+.pair-figure[data-editing="true"] .pair-chip { cursor: pointer; pointer-events: all; }
+.pair-figure[data-editing="true"] .pair-chip:hover .tf-node-body { stroke: var(--tf-track); stroke-width: 2; }
+.pair-figure .pair-chip:focus-visible { outline: none; }
+.pair-figure .pair-chip:focus-visible .tf-node-body { stroke: var(--plot-ink); stroke-width: 2.6; stroke-dasharray: none; }
+.pair-edit-help { display: flex; align-items: baseline; flex-wrap: wrap; gap: 5px 14px; margin: 0 0 10px; font: 400 14px/1.45 var(--pair-type); }
+.pair-edit-help button { color: var(--train-selected); text-decoration: underline; text-underline-offset: 3px; }
+.pair-figure .tf-node-value { fill: var(--pair-text); font: 600 13px var(--pair-type); font-variant-numeric: lining-nums tabular-nums; letter-spacing: -.025em; }
+.pair-figure :is(.tf-time,.tf-axis-label,.tf-source-name) { fill: var(--pair-text); font-family: var(--pair-type); }
+.pair-figure .tf-time { font-size: 13px; font-variant-numeric: lining-nums tabular-nums; }
+.pair-figure .tf-axis-label { font-size: 13px; }
+.pair-figure .tf-pair-ring { stroke-width: 1.35px; }
+.pair-figure .tf-paired .tf-node-body { stroke-width: 1.9; }
+.pair-figure .pair-raised .tf-node-value { fill: var(--train-selected); }
+.pair-figure .tf-omitted .tf-node-value { fill: var(--pair-text); font-weight: 400; }
+.pair-figure .pair-chip.tf-omitted .tf-node-body { fill: var(--plot-paper); stroke-width: 1.15; stroke-opacity: .60; }
+.pair-figure .pair-chip.tf-omitted .tf-pair-ring { display: none; }
+.pair-figure[data-idle="true"] .pair-chip.tf-omitted .tf-node-body { stroke: var(--tf-border); stroke-opacity: 1; stroke-dasharray: none; }
+.pair-figure .pair-chip.pair-candidate .tf-node-body { stroke: var(--tf-track); stroke-width: 1.7; stroke-opacity: 1; stroke-dasharray: none; }
+.pair-figure .pair-chip .tf-node-body { transition: fill 260ms ease, stroke 260ms ease; }
+.pair-figure .pair-chip.pair-returned .tf-node-body { fill: color-mix(in srgb, var(--tf-fill) 30%, var(--plot-paper)); stroke: var(--tf-track); stroke-opacity: 1; stroke-dasharray: none; }
+.pair-figure .pair-chip.pair-scanning .tf-node-body { fill: var(--tf-hover); stroke: var(--plot-ink); stroke-width: 2.4; }
+.pair-cloud circle { fill: var(--tf-track); opacity: .74; transition: transform 520ms ease; }
+.pair-cloud-axis { stroke: var(--tf-track); opacity: .26; stroke-width: .7; }
+.pair-score { fill: var(--pair-text); font: 600 10px var(--pair-type); }
+.pair-figure[data-view="values"] .pair-cloud,
+.pair-figure:not([data-view="values"]) .pair-chip .tf-node-value { display: none; }
+.pair-figure:not([data-view="values"]) .pair-chip { pointer-events: auto; }
+.pair-figure[data-compare="false"] .pair-wire { opacity: .2; }
+.pair-figure[data-compare="false"] :is(.pair-weight,.tf-pair-ring) { visibility: hidden; }
+.pair-figure[data-view="adjusted"] .tf-omitted .pair-cloud circle,
+.pair-figure[data-view="score"] .tf-omitted .pair-cloud circle { opacity: .48; }
+.pair-figure .pair-chip { transition: transform 260ms cubic-bezier(.21,.68,.31,1), opacity 150ms ease; }
+.pair-figure .pair-ago { fill: var(--pair-detail); font: 400 11px var(--pair-type); }
+.pair-figure .pair-now { fill: var(--plot-ink); font-weight: 700; }
+.pair-figure .pair-flag { fill: var(--wire-d); font: 600 12px var(--pair-type); }
+.pair-figure .pair-today { stroke: var(--plot-muted); stroke-width: 1.1; stroke-dasharray: 3 4; stroke-opacity: .6; }
+.pair-figure .pair-ghost {
+  stroke: var(--plot-base);
+  stroke-width: 1.25;
+  stroke-dasharray: 2 3.5;
+  stroke-linecap: round;
+}
+.pair-figure .pair-wire.is-active .pair-ghost,
+.pair-figure .pair-wire:not(.is-active) :is(.tf-edge-case, .wire-stroke) { display: none; }
+.pair-figure .pair-weight {
+  fill: var(--tf-track);
+  font: 650 12px var(--sans);
+  paint-order: stroke fill;
+  stroke: var(--plot-paper);
+  stroke-width: 4;
+  stroke-linejoin: round;
+}
+.pair-figure .pair-price { cursor: pointer; transition: transform 260ms cubic-bezier(.21,.68,.31,1); }
+.pair-figure .pair-price rect { fill: var(--plot-paper); stroke: var(--plot-base); stroke-width: 1.2; transition: fill 150ms ease, stroke 150ms ease; }
+.pair-figure .pair-price-value { fill: var(--plot-muted); font: 650 14px var(--mono); font-variant-numeric: tabular-nums; letter-spacing: -.035em; pointer-events: none; }
+.pair-figure .pair-price-name { fill: var(--pair-text); font: 500 13px var(--pair-type); pointer-events: none; }
+.pair-figure .pair-price.is-active rect { fill: var(--train-selected); stroke: var(--train-selected); }
+.pair-figure .pair-price.is-active .pair-price-value { fill: var(--plot-paper); }
+.pair-figure .pair-price.is-active .pair-price-name { fill: var(--plot-ink); font-weight: 650; }
+.pair-figure .pair-price-change { fill: var(--plot-muted); font-weight: 500; }
+.pair-figure .pair-price-change.is-moved { fill: var(--train-selected); font-weight: 700; }
+.pair-figure .pair-price:focus { outline: none; }
+.pair-figure .pair-price:focus-visible rect { stroke: var(--plot-ink); stroke-width: 2.4; }
+@media (hover: hover) {
+  .pair-figure .pair-price:not(.is-active):hover rect { stroke: var(--train-selected); stroke-width: 1.8; }
+  .pair-figure .pair-price:not(.is-active):hover .pair-price-value { fill: var(--train-selected); }
+}
+.pair-figure[data-layout="compact"] .tf-source-name { font-size: 13px; }
+
+@media (prefers-color-scheme: dark) {
+  .pair { --pair-text: #f0f3fa; --pair-detail: #c2cbdc; }
+  .pair-figure [data-track] { --tf-fill: #1a1a2e; --tf-hover: #1f2937; }
+  .pair-figure .pair-price.is-active .pair-price-value { fill: #050505; }
+}
+@media (max-width: 740px) {
+  .pair-brief { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .pair-card { padding-top: 10px; }
+}
+@media (max-width: 525px) {
+  .pair .night-head { grid-template-columns: 1fr max-content; grid-template-areas: "title title" "modes result"; }
+  .pair .night-decision { align-self: center; }
+  #pair-value-who { display: none; }
+  #pair-value-short { display: inline; }
+  .pair-controls { gap: 7px 10px; }
+  .pair-controls .night-modes button { padding-inline: 8px; }
+  .pair-controls > .pair-label { flex-basis: 100%; }
+  .pair-count { flex-basis: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pair-figure * { transition: none !important; }
+}
+@media (forced-colors: active) {
+  .pair-figure .pair-price.is-active rect { fill: Highlight; stroke: Highlight; }
+  .pair-figure .pair-price.is-active .pair-price-value { fill: HighlightText; }
+}

@@ -12,7 +12,7 @@ export function initFind(man, onAgentChange) {
   const setAgent = pills($("#find-agent"), [["A", "Agent A"], ["B", "Agent B"]], F.agent, a => {
     F.agent = a; stop(); render(); onAgentChange?.(a);
   });
-  pills($("#find-dept"), DEPTS.map(d => [d, DEPT_LABEL[d]]), F.dept, d => { F.dept = d; render(); });
+  const setDept = pills($("#find-dept"), DEPTS.map(d => [d, DEPT_LABEL[d]]), F.dept, d => { F.dept = d; render(); });
   const days = $("#find-days"), play = $("#find-play");
 
   async function render() {
@@ -51,9 +51,11 @@ export function initFind(man, onAgentChange) {
     stop,
     follow(s) {
       const changeAgent = s.agent && s.agent !== F.agent;
-      if (!changeAgent && s.env === F.env) return;
+      const changeDept = s.dept && s.dept !== F.dept;
+      if (!changeAgent && !changeDept && s.env === F.env) return;
       stop(); F.env = s.env;
       if (changeAgent) { F.agent = s.agent; setAgent(F.agent); }
+      if (changeDept) { F.dept = s.dept; setDept(F.dept); }
       render();
     },
   };

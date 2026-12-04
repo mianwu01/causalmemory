@@ -6,7 +6,7 @@ import { tPvalue } from "./discover.js";
 
 const TAU = 10, FIT = 64;
 
-function resid(v, Z) {
+export function resid(v, Z) {
   // least squares on [1, Z] by normal equations with Gaussian elimination
   const n = v.length, k = Z.length + 1, A = Array.from({ length: k }, () => new Array(k).fill(0)), b = new Array(k).fill(0);
   const row = i => [1, ...Z.map(z => z[i])];

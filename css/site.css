@@ -2,6 +2,7 @@
 @import url("./ledger.css");
 @import url("./budget-figure.css");
 @import url("./paired-replay.css");
+@import url("./experiments.css");
 @import url("./prompt-fit.css");
 @font-face{font-family:Newsreader;src:url("../fonts/newsreader.woff2") format("woff2");font-weight:200 800;font-display:swap}
 @font-face{font-family:Newsreader;src:url("../fonts/newsreader-italic.woff2") format("woff2");font-weight:200 800;font-style:italic;font-display:swap}
@@ -92,7 +93,7 @@ select{appearance:none;max-width:100%;background-color:transparent;border:1px so
 #case-evidence table{width:100%;margin:9px 0;border-collapse:collapse;font-variant-numeric:tabular-nums}#case-evidence td,#case-evidence th{text-align:left;font-size:13px;padding:4px 3px;border-bottom:1px solid var(--case-rule)}
 .workbench{border-top:1px solid var(--rule);background:var(--sheet);padding-block:clamp(30px,4vw,60px) 52px}
 .work-heading{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:18px}
-.work-heading h2,.citation h2{font:560 clamp(28px,2.5vw,38px)/1.08 var(--sans);letter-spacing:-.05em}
+.section-title{margin:0;color:var(--ink);font:560 clamp(28px,2.5vw,38px)/1.08 Georgia,"Times New Roman",serif;letter-spacing:-.035em}
 .tabs{display:flex;flex-wrap:nowrap;border-block:1px solid var(--rule);position:sticky;top:0;z-index:30;background:var(--sheet)}
 .tabs a{flex:1 1 0;text-align:center;padding:18px 10px 15px;text-decoration:none;border-bottom:3px solid transparent;color:var(--ink-2);font:580 15px var(--sans);white-space:nowrap}
 .tabs a:hover,.tabs a:focus-visible{color:var(--approved)}
@@ -132,8 +133,8 @@ table.t{font-variant-numeric:tabular-nums}table.t tbody tr:hover{background:var(
 .audit-area{background:var(--paper);border:1px solid var(--rule);padding:14px}.audit-area .key{margin-top:15px}.audit-area + .scroll-x{margin-top:20px}
 .plot rect[data-k]:focus-visible{outline:3px solid var(--ink);outline-offset:-1px}
 .rule-scroller{overflow:auto;padding:4px}.ruled{min-width:460px}.ruled .c{border-radius:2px}.lab-controls{margin-block:16px}.lab-controls input[type=range]{width:110px}
-.citation{display:grid;grid-template-columns:1fr 1.2fr;align-items:start;gap:28px;padding-block:42px}
-.citation p{font-size:14px;color:var(--ink-2);margin-top:8px}.bib{min-width:0}.bib>div{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--rule);padding-bottom:7px}.bib pre{white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.6 var(--mono)}
+.citation{display:grid;grid-template-columns:minmax(0,1fr);align-items:start;gap:16px;padding-block:42px}
+.bib{min-width:0}.bib>div{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--rule);padding-bottom:7px}.bib pre{white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.6 var(--mono)}
 #boot-error,noscript{display:block;padding:12px 4vw;background:var(--draft-soft);color:var(--ink)}
 @media(max-width:1000px){
  .bars{grid-template-columns:8rem minmax(0,1fr) 4.4rem 4rem}.bars .tok,.bars .head.h-tok{display:none}.compact-tokens{display:block;font:11px/1.4 var(--mono);color:var(--ink-3);text-decoration:none}

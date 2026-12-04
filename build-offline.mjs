@@ -32,6 +32,7 @@ const css = read("css/site.css")
 const html = read("index.html").replace('<link rel="stylesheet" href="css/site.css">', () => "<style>" + css + "</style>")
   .replace('<link rel="stylesheet" href="css/atlas.css">', () => "<style>" + read("css/atlas.css") + "</style>")
   .replace('<link rel="stylesheet" href="css/train-figure.css">', () => "<style>" + read("css/train-figure.css") + "</style>")
+  .replace('<link rel="stylesheet" href="css/pair.css">', () => "<style>" + read("css/pair.css") + "</style>")
   .replace('<script type="module" src="js/main.js"></script>', () => [
     "<script>window.CM_ARCHIVE=" + JSON.stringify(archive) + ";</script>",
     '<script type="importmap">' + JSON.stringify({imports}) + "</script>",

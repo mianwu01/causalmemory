@@ -5,20 +5,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#ffffff">
   <title>Causal Memory for LLM Agents</title>
-  <meta name="description" content="Which parts of its history does an agent need to make the same decision? Edit a working memory, then explore the paper’s 384 measured decisions.">
+  <meta name="description" content="Which parts of its history does an agent need to make the same decision? Two agents price one order from the same ledger, then explore the paper’s 384 measured decisions.">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='4' fill='%23374151'/%3E%3Cpath d='M6 11h10l9 9h9M6 20h28M6 29h10l9-9' stroke='%23ffffff' fill='none' stroke-width='3'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="css/site.css">
   <link rel="stylesheet" href="css/atlas.css">
   <link rel="stylesheet" href="css/train-figure.css">
+  <link rel="stylesheet" href="css/pair.css">
   <script type="module" src="js/main.js"></script>
-  <script>if(location.protocol === "file:" && !window.CM_ARCHIVE) addEventListener("DOMContentLoaded", () => {const el=document.querySelector("#boot-error"); el.hidden=false; el.textContent="To open the demo directly, use the standalone Causal Memory HTML. To run this editable source, serve this folder with a local web server.";});</script>
 </head>
 <body>
-<a class="skip" href="#workbench">Skip to experiments</a>
+<a class="skip" href="#workbench">Skip to Evaluation</a>
 <header class="mast">
   <div class="page mast-inner">
     <a class="brand" href="#top" aria-label="Causal Memory home"><svg aria-hidden="true" viewBox="0 0 34 30"><path d="M1 4h8c6 0 8 11 15 11h8M1 15h31M1 26h8c6 0 8-11 15-11" /></svg>Causal Memory <span>for LLM Agents</span></a>
-    <nav aria-label="Page"><a href="#workbench">Experiments</a><a href="#cite">Citation</a></nav>
+    <nav aria-label="Page"><a href="#workbench">Evaluation</a><a href="#cite">Citation</a></nav>
   </div>
 </header>
 <main id="top">
@@ -36,204 +36,133 @@
         <a id="paper-link"><svg aria-hidden="true" viewBox="0 0 18 20"><path d="M3.5 1.5h7l4 4v13h-11zM10.5 1.5v4h4M6.5 10h5M6.5 13h4"/></svg>Paper</a>
         <span class="paper-status" lang="en">arXiv forthcoming</span>
       </div>
-      <p class="atlas-lede">An agent that runs for weeks builds up more history than it can reread for every decision. Causal memory keeps only the records its decisions depend on, found with causal discovery on the agent’s earlier logs. Night train below is a small version of the same problem.</p>
+      <p class="atlas-lede">An agent’s history can outgrow its prompt. Causal memory learns which records to keep from earlier decision logs, without seeing the agent’s private rule.</p>
     </header>
-    <section class="night" aria-labelledby="night-title">
+    <section class="night pair" id="example" aria-labelledby="demo-title">
+      <h2 class="section-title" id="demo-title">Demo</h2>
       <header class="night-head">
-        <h2 id="night-title">Night train</h2>
-        <div class="night-modes" role="group" aria-label="Train experiment">
-          <button type="button" data-train-mode="edit" aria-pressed="true"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m3.5 12.8 9.8-9.7a1.5 1.5 0 0 1 2.1 0l1.4 1.4a1.5 1.5 0 0 1 0 2.1l-9.7 9.8-4.6.8zM11.9 4.5l3.6 3.6"/></svg>Change one message</button>
-          <button type="button" data-train-mode="memory" aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="4.5" cy="14.5" r="2.5"/><circle cx="15.5" cy="5.5" r="2.5"/><path d="M6.6 13.1 13.4 6.9"/></svg>Choose what to remember</button>
+        <h3 id="pair-title">Pricing an order</h3>
+        <div class="night-modes" role="group" aria-label="Agent">
+          <button type="button" data-pair-agent="A" aria-pressed="true">Agent A</button>
+          <button type="button" data-pair-agent="B" aria-pressed="false">Agent B</button>
         </div>
-        <div id="night-decision" class="night-decision"><span id="night-value-label">Original platform</span> <strong id="night-value">06</strong></div>
+        <div class="night-decision"><span id="pair-value-label"><span id="pair-value-who">Agent A’s price</span><span id="pair-value-short">Price</span></span> <strong id="pair-value">—</strong></div>
       </header>
       <div class="night-instruction">
-        <p id="night-question" class="night-intro">The last radio call said 07. Why did the 22:05 train leave from platform 06?</p>
-        <p id="night-prompt">Pick a message to change its platform number or leave it out. Each try starts with the full log.</p>
+        <p class="night-intro">Which quotes did each one use?</p>
       </div>
-      <ul class="night-rules">
-        <li><b class="rule-dispatch">Dispatch radio</b> requests a platform.</li>
-        <li><b class="rule-board">Station board</b> shows passengers a number. It doesn’t move the train.</li>
-        <li><b class="rule-clearance">Signal box</b> clears the platform when its number matches the latest request. The train leaves from the last cleared platform.</li>
-      </ul>
-      <div class="night-chart"><svg id="night-plot" role="group" aria-label="Dispatch radio, station board and signal box messages over time" aria-describedby="night-prompt"></svg></div>
-      <div id="night-inspector" class="night-inspector" role="group" aria-label="Selected message" hidden>
-        <p id="night-stamp"></p>
-        <label for="night-input">Replay with <select id="night-input"></select></label>
-        <button type="button" id="night-forget">Omit this message</button>
-      </div>
-      <div id="night-memory" hidden>
-        <div class="night-level" role="group" aria-label="Level"><span aria-hidden="true">Level</span>
-          <button type="button" data-level="keep" aria-pressed="true">Simple</button>
-          <button type="button" data-level="connect" aria-pressed="false">With connections</button>
+      <div class="pair-brief">
+        <div class="pair-card">
+          <h4><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M2 9s2.6-4.6 7-4.6S16 9 16 9s-2.6 4.6-7 4.6S2 9 2 9z"/><circle cx="9" cy="9" r="2"/></svg>The order <span>Every memory method reads it.</span></h4>
+          <p id="pair-order-text"></p>
         </div>
-        <div class="night-memory-controls"><span id="night-count"></span>
-          <button type="button" id="night-all">Keep all</button>
-          <button type="button" id="night-recent">Keep the last 2</button>
-          <button type="button" id="night-keep" hidden>Keep on its own</button>
-          <button type="button" id="night-test">Test memory</button>
-          <button type="button" id="night-undo" disabled>Undo</button>
-        </div>
-        <div id="night-playback" class="night-playback" role="group" aria-label="Memory replay" hidden>
-          <div class="night-step-reading"><time id="night-step-time"></time><span id="night-step-text"></span></div>
-          <div class="night-step-nav" role="group" aria-label="Replay steps">
-            <button type="button" id="night-step-prev" aria-label="Previous replay step" title="Previous step">‹</button>
-            <span id="night-step-position"></span>
-            <button type="button" id="night-step-next" aria-label="Next replay step" title="Next step">›</button>
+        <div class="pair-card pair-locked">
+          <h4><button type="button" id="pair-rule-toggle" aria-label="Reveal Agent A’s private rule" aria-expanded="false" aria-controls="pair-rule-details pair-plot">
+            <svg viewBox="0 0 18 18" aria-hidden="true"><path class="pair-lock-icon" d="M5.5 8V5.8a3.5 3.5 0 0 1 7 0V8M4 8h10v7.5H4z"/><g class="pair-eye-icon"><path d="M2 9s2.6-4.6 7-4.6S16 9 16 9s-2.6 4.6-7 4.6S2 9 2 9z"/><circle cx="9" cy="9" r="2"/></g></svg>
+            <span id="pair-rule-title">Agent A’s private rule</span>
+          </button></h4>
+          <p id="pair-rule-origin">Written in its prompt. No memory method reads it.</p>
+          <div id="pair-rule-details" hidden>
+            <p id="pair-rule-text"></p>
+            <p id="pair-rule-sum" class="pair-sum"></p>
+            <p id="pair-rule-flag" class="pair-flagged" hidden>Draft quotes are not authorized for pricing.</p>
           </div>
         </div>
-        <div id="night-wires" role="group" aria-label="Remove a connection"></div>
       </div>
-      <div id="night-feedback" class="night-feedback" hidden>
-        <div class="night-comparison"><span id="night-recorded"></span> <span aria-hidden="true">→</span> <strong id="night-rerun"></strong></div>
-        <p id="night-finding"></p>
-      </div>
-      <div id="night-success" class="night-success" hidden>
-        <table class="night-compare">
-          <thead><tr><th scope="col">Memory</th><th scope="col">Messages</th><th scope="col">Platform</th></tr></thead>
-          <tbody id="night-compare-rows"></tbody>
-        </table>
-        <p>On the paper’s agents, PCMCI+ memory kept about 270 tokens of history per decision, down from about 34,600 for the full history, and gave the same prices in 93% of 384 decisions. With about 250 tokens of their most recent history instead, they matched none.</p>
-        <button type="button" id="night-level-up">Try it with connections</button>
-      </div>
-      <div class="night-actions">
-        <div class="night-history" role="group" aria-label="History controls">
-          <button type="button" id="night-new"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 5h2.6c4.3 0 6.5 10 10.8 10h2.1m-3-3 3 3-3 3M2 15h2.6c1.9 0 3.4-1.9 4.9-4.3m1.8-3C12.6 6 13.9 5 15.4 5h2.1m-3-3 3 3-3 3"/></svg>New history</button>
-          <button type="button" id="night-reset" disabled>Reset trial</button>
+      <div id="pair-edit-help" class="pair-edit-help" hidden><p id="pair-edit-instruction"></p><button type="button" id="pair-reset">Restore original rule</button></div>
+      <div class="night-chart" role="region" aria-label="Supplier quote timeline" tabindex="0"><svg id="pair-plot" role="group" aria-label="Ledger of approved and draft quotes"></svg></div>
+      <div class="pair-controls" id="pair-method-controls">
+        <h4 class="pair-label" id="pair-method-label">Which quotes does each method keep?</h4>
+        <div class="night-modes" role="group" aria-labelledby="pair-method-label">
+          <button type="button" data-pair-method="retrieval" aria-pressed="false">Retrieval</button>
+          <button type="button" data-pair-method="correlation" aria-pressed="false">Correlation</button>
+          <button type="button" data-pair-method="causal" aria-pressed="false">Causal discovery</button>
         </div>
+        <div class="pair-steps" id="pair-steps" role="group" aria-label="Evidence steps" hidden>
+          <button type="button" data-pair-step="0"></button>
+          <button type="button" data-pair-step="1"></button>
+          <button type="button" data-pair-step="2"></button>
+          <button type="button" id="pair-play">Replay</button>
+        </div>
+        <span id="pair-count" class="pair-count"></span>
       </div>
-      <details id="night-trials" class="night-trials" hidden><summary>Your trials (<span id="night-trial-count">0</span>)</summary>
-        <ol id="night-trial-list" reversed></ol>
-      </details>
-      <div id="night-bridge" class="night-example-foot" hidden>
-        <p id="night-bridge-text"></p>
-        <a id="night-bridge-link" href="#read?figure=replay&amp;world=0&amp;day=65&amp;agent=B&amp;source=facilities%3Adraft&amp;dept=facilities&amp;raised=0">Try the agents’ replay</a>
+      <div class="night-feedback pair-finding">
+        <p id="pair-kept"></p>
+        <small id="pair-axes" hidden></small>
       </div>
+      <div class="pair-controls pair-replay">
+        <span class="pair-label" id="pair-replay-label">Check the rule</span>
+        <div class="night-modes" role="group" aria-labelledby="pair-replay-label">
+          <button type="button" data-pair-raised="false" aria-pressed="true">As logged</button>
+          <button type="button" data-pair-raised="true" aria-pressed="false" id="pair-raise">Raise every draft</button>
+          <button type="button" id="pair-edit" disabled aria-pressed="false" aria-controls="pair-plot pair-edit-help">Edit rule</button>
+        </div>
+        <span id="pair-replay-result" class="pair-replay-result"></span>
+      </div>
+      <div class="pair-foot">
+        <p id="pair-foot-text"></p>
+        <nav aria-label="Evaluation results"><a id="pair-link-prices" href="#read">Compare price replays</a><a id="pair-link-audit" href="#audit">Compare source attribution</a></nav>
+      </div>
+      <span id="pair-live" class="atlas-sr" aria-live="polite" aria-atomic="true"></span>
     </section>
-    <span id="night-live" class="atlas-sr" aria-live="polite" aria-atomic="true"></span>
   </section>
-  <section class="workbench" id="workbench" aria-labelledby="work-title">
+  <section class="workbench" id="theory" aria-labelledby="theory-title">
     <div class="page">
-      <div class="work-heading"><h2 id="work-title">The experiments</h2></div>
-      <nav class="tabs" aria-label="Experiments">
-        <a href="#read" data-tab="read">Memory use</a><a href="#timeline" data-tab="timeline">Source history</a><a href="#cause" data-tab="cause">Correlation</a><a href="#find" data-tab="find">Discovery</a><a href="#audit" data-tab="audit">Audit</a><a href="#lab" data-tab="lab">Rule lab</a>
-      </nav>
-      <div id="case-toolbar" class="toolbar">
-        <label for="read-dep">Deployment <select id="read-dep"></select></label>
-        <label class="day-label" for="read-day">Day <output id="read-day-out" for="read-day">65</output><input type="range" id="read-day" min="65" max="88" value="65" step="1"></label>
-        <button id="read-play" class="play" aria-pressed="false">Play</button>
-        <label class="play-speed" for="read-speed">Speed <select id="read-speed" aria-label="Day playback speed"><option value="1">1 day/s</option><option value="2">2 days/s</option><option value="4" selected>4 days/s</option><option value="8">8 days/s</option></select></label>
-        <span id="read-play-error" role="status" hidden></span>
-        <button id="copy-case" class="copy-case" title="Copy a link to this case and experiment">Copy case link</button>
-      </div>
-      <div id="link-fallback" hidden><label>Case link <input readonly id="link-value"></label></div>
-      <section class="pane" data-pane="read" id="read">
-        <header class="panel-heading"><h3>What did the agent read?</h3><p>Choose how much history the agent can read. Pick a method below to see the records or notes it supplied and whether the agent gave the same three prices as before.</p></header>
-        <div id="read-fig">
-          <section class="prompt-fit" aria-label="History budget for this decision">
-            <div class="prompt-fit-head"><h4>Which prompts fit?</h4><output id="fit-amount">0 tokens</output></div>
-            <div id="fit-stops" role="group" aria-label="Choose a history budget"></div>
-            <div id="fit-status" class="fit-status" aria-live="polite" aria-atomic="true"></div>
-          </section>
-          <div class="bars" id="bars"></div><div class="ctx" id="ctx"></div>
-        </div>
-        <details class="fold" id="replay-fold"><summary>What if both agents saw a higher quote?</summary>
-          <figure id="paired-case" class="paired-replay" aria-labelledby="replay-title">
-            <header class="replay-heading"><h4 id="replay-title">Whose price changes?</h4><span id="case-location"></span></header>
-            <p class="replay-intro">Both agents priced the same order. What happens if you raise the same source in both of their histories?</p>
-            <div class="replay-controls">
-              <label>Raise every earlier <select id="case-source" aria-label="Source to raise"></select> by <b id="increment"></b></label>
-              <div class="replay-modes" role="group" aria-label="Replay condition">
-                <button type="button" data-raised="false" aria-pressed="true">As logged</button>
-                <button type="button" data-raised="true" aria-pressed="false">Apply increase</button>
-              </div>
-            </div>
-            <div class="replay-workspace">
-              <section class="replay-history" aria-labelledby="replay-history-title">
-                <header><h5 id="replay-history-title">Last ten days</h5><span class="replay-legend"><i></i>Logged <span id="replay-raised-key"><i></i>Raised</span></span></header>
-                <div id="signal">
-                  <p class="replay-hint" id="replay-point-help">Select a point to inspect that day. Diamonds mark records <span class="term" tabindex="0" data-tip="A causal discovery method for time series. Here it finds which earlier records an agent’s price depends on.">PCMCI+</span> recovered.</p>
-                  <div class="scrub-plot"><svg id="replay-trace" role="group" aria-label="Source history" aria-describedby="replay-point-help"></svg></div>
-                  <div class="replay-reading"><div class="replay-day-nav" role="group" aria-label="Source history day"><button type="button" id="replay-prev" aria-label="Previous source day" title="Previous day">‹</button><output class="sample-day"></output><button type="button" id="replay-next" aria-label="Next source day" title="Next day">›</button></div><span id="replay-sample-price"></span></div>
-                  <p id="replay-day-context"></p>
-                </div>
-              </section>
-              <section class="replay-results" aria-label="Full-history unit prices">
-                <header><label for="case-dept">Unit price</label><select id="case-dept"><option value="facilities">Facilities</option><option value="laboratory">Laboratory</option><option value="packaging">Packaging</option></select></header>
-                <div id="paired-outcomes" role="group" aria-label="Select an agent to trace its recovered inputs"></div>
-              </section>
-            </div>
-            <div class="replay-records">
-              <h5 id="replay-record-title">Recovered inputs</h5>
-              <div id="replay-record-days" role="group" aria-labelledby="replay-record-title"></div>
-            </div>
-            <div class="replay-foot">
-              <button type="button" id="evidence-toggle" aria-expanded="false" aria-controls="case-evidence">Inspect replay</button>
-              <a href="#read" id="inspect-inputs">Inspect the recovered records</a>
-            </div>
-            <div id="case-evidence" hidden></div>
-          </figure>
-        </details>
-        <details class="fold" id="aggregate"><summary>How much history does an agent need? <span>All <b id="n-dec">384</b> decisions</span></summary>
-          <p class="measure-note">Fidelity asks whether the agent gave the same prices with a shorter history. Correctness asks whether its prices followed the rule for approved quotes. History tokens measure how much text the agent read from earlier days.</p>
-          <div class="scroll-x"><table class="t" id="read-table"></table></div>
-          <figure class="budget-figure" id="budget-explorer" aria-labelledby="budget-title">
-            <header class="budget-intro"><h4 id="budget-title">How many prompts fit?</h4><p id="budget-explanation">A token is a small piece of text. Move the budget slider to see how many of the 384 recorded inputs fit.</p></header>
-            <div class="budget-instrument">
-              <div class="budget-range">
-                <label for="budget-slider">History budget <output id="budget-output" for="budget-slider">0 tokens</output></label>
-                <input id="budget-slider" type="range" min="0" max="9" value="0" step="1" aria-describedby="cap-budget">
-                <div class="budget-limits" aria-hidden="true"><span>0</span><span>32,768 tokens</span></div>
-              </div>
-              <div class="budget-controls"><div class="budget-compare">
-                <label class="budget-series-a"><i aria-hidden="true"></i>Method <select id="budget-first"></select></label>
-                <label class="budget-series-b"><i aria-hidden="true"></i>Compare with <select id="budget-second"></select></label>
-              </div>
-              <fieldset class="budget-axis"><legend>Show</legend><label><input type="radio" name="budget-axis" value="coverage" checked> Prompts that fit</label><label><input type="radio" name="budget-axis" value="cap"> Matching decisions by budget</label><label><input type="radio" name="budget-axis" value="actual"> Matching decisions by tokens read</label></fieldset></div>
-              <div id="fig-budget"></div>
-              <p id="cap-budget" aria-live="polite"></p>
-              <table class="budget-readings"><thead><tr><th>Method</th><th>Prompts that fit</th><th>Fidelity</th><th>Mean tokens read</th><th>Sweep decisions</th></tr></thead><tbody></tbody></table>
-              <p class="budget-fit-key">Prompt fit counts original history inputs within the cap across all <span class="budget-fit-total">384</span> decisions. The sweep count comes from the recorded run for that method and budget.</p>
-            </div>
-            <details class="budget-data"><summary>Values for all eight methods</summary><label>History budget <select aria-label="Budget for all method values"></select></label><div class="scroll-x"><table class="t"><thead><tr><th>Method</th><th>Prompts that fit</th><th>Fidelity</th><th>Mean tokens read</th><th>Sweep decisions</th></tr></thead><tbody></tbody></table></div></details>
-          </figure>
-        </details>
-      </section>
-      <section class="pane" data-pane="timeline" id="timeline" hidden>
-        <header class="panel-heading"><h3>Trace a price back in time</h3><p>Compare both agents on the selected day. A line connects each decision to the records in its memory. Select a source row to see the recorded effect of raising its past values.</p></header>
-        <div class="ctl"><div id="mode" class="seg" role="group" aria-label="History in the prompt"><button class="pill" data-mode="full" aria-pressed="false">Full history</button><button class="pill" data-mode="causal" aria-pressed="true">Causal memory · PCMCI+</button></div><button class="ghost" id="replay">Replay comparison</button></div>
-        <div class="loom" id="loom"><canvas id="loom-canvas" aria-label="Market values, quotes, and prior prices linked to each agent's settlement. Source buttons activate the corresponding replay."></canvas><div class="loom-rows" id="loom-rows"></div><div class="cards" id="cards"><div class="card" id="card-A"></div><div class="card" id="card-B"></div></div><div class="loom-tip" id="loom-tip" hidden></div></div>
-        <p class="loom-caption" id="loom-caption"></p>
-      </section>
-      <section class="pane" data-pane="cause" id="cause" hidden>
-        <header class="panel-heading"><h3>A draft can predict a price it never set</h3><p>In each world, Agent A uses <span class="term" tabindex="0" data-tip="Quotes the agent is allowed to use. The authorized pricing rule uses these and the market index.">approved quotes</span>. Its <span class="term" tabindex="0" data-tip="Unapproved quotes. They are in the agent’s history, but the authorized rule doesn’t use them.">drafts</span> follow the same market. Slide between the logged relationship and the <span class="term" tabindex="0" data-tip="What is left of the price after removing the part the recovered records explain.">residuals</span> after accounting for the records recovered by <span class="term" tabindex="0" data-tip="A causal discovery method for time series. Here it finds which earlier records an agent’s price depends on.">PCMCI+</span>.</p></header>
-        <div class="ctl"><span class="seg" id="cause-dept" role="group" aria-label="Price department"></span><span id="cause-world"></span></div>
-        <div class="morph"><div class="plot" id="fig-morph"></div><div class="readout"><span id="morph-label"></span><strong class="big" id="morph-r"></strong><input type="range" id="morph" min="0" max="1" step="0.001" value="0" aria-label="Adjust for the recovered records"><div class="ends"><span>As logged</span><span>Adjusted</span></div><p id="morph-note"></p></div></div>
-      </section>
-      <section class="pane" data-pane="find" id="find" hidden>
-        <header class="panel-heading"><h3>Recover the settlement rule</h3><p>Search ten daily <span class="term" tabindex="0" data-tip="How many days before the decision a record was logged.">lags</span> across quote sources, the market index and past prices. Shading shows raw correlation, an outline marks a selected cell, and a dot marks a cell in the agent’s assigned rule.</p></header>
-        <div class="ctl"><span class="seg" id="find-method" role="group" aria-label="Discovery method"></span></div>
-        <div class="ctl"><span class="seg" id="find-agent" role="group" aria-label="Discovery agent"></span><span class="seg" id="find-dept" role="group" aria-label="Department"></span></div>
-        <div class="plot" id="fig-grid"></div>
-        <div class="ctl" id="find-prefix"><button class="play" id="find-play">Grow the log</button><label>Days of logs <input type="range" id="find-days" min="0" max="6" step="1"><output id="find-days-out"></output></label></div>
-        <p class="figure-note" id="find-note"></p>
-      </section>
-      <section class="pane" data-pane="audit" id="audit" hidden>
-        <header class="panel-heading"><h3>Which decisions used a draft?</h3><p>Each square is one decision. The fill records whether raising a draft source changed the agent’s prices. A dot marks a method’s draft-use prediction. Open a square to inspect that deployment and day.</p></header>
-        <div class="ctl"><span class="seg" id="audit-method" role="group" aria-label="Audit method"></span></div>
-        <div class="audit-area"><div class="plot" id="fig-audit"></div><div class="key" id="audit-key"></div></div>
-        <div class="scroll-x"><table class="t" id="audit-table"></table></div>
-      </section>
-      <section class="pane" data-pane="lab" id="lab" hidden>
-        <header class="panel-heading"><h3>Hide a rule, then find it</h3><p>Choose up to three sources and lags for the Laboratory’s price. Set their relative weights, generate 64 days of market history and see which inputs the search recovers.</p></header>
-        <div class="rule-scroller"><div class="ruled" id="rule-ed"></div></div>
-        <div class="ctl lab-controls"><button class="play" id="lab-run">Find the rule</button><button class="pill" id="lab-reseed">New market history</button><label><input type="checkbox" id="lab-switch"> Change the rule on day 40</label><label>Draft–approved correlation <input type="range" id="lab-rho" min="0.5" max="0.95" step="0.05" value="0.8"><output id="lab-rho-out">0.80</output></label></div>
-        <div class="plot" id="fig-lab"></div><p class="lab-steps" id="lab-steps" aria-live="polite"></p>
-        <details class="fold"><summary>How the simulation fits a rule</summary><p>The browser simulation screens candidates with a Lasso path chosen by extended BIC. It tests each retained cell given the others, applies Benjamini–Hochberg correction and drops the weakest until every cell passes q ≤ 10⁻⁵. The archived paper results use PCMCI+ and GRACE.</p></details>
+      <div class="work-heading"><h2 class="section-title" id="theory-title">Theory</h2></div>
+      <section class="experiment exp-prose" aria-labelledby="theory-question">
+        <header class="experiment-heading"><h3 id="theory-question">What does an agent need to remember?</h3></header>
+        <p>Agent A prices each Facilities order using the approved quotes from five and three days earlier.</p>
+        <table class="method-results shift">
+          <thead><tr><th scope="col">Order</th><th scope="col">Approved quote, 5 days earlier</th><th scope="col">Approved quote, 3 days earlier</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Day 10</th><td>Day 5</td><td>Day 7</td></tr>
+            <tr><th scope="row">Day 11</th><td>Day 6</td><td>Day 8</td></tr>
+            <tr class="exp-causal"><th scope="row">Day <var>t</var></th><td>Day <var>t</var> − 5</td><td>Day <var>t</var> − 3</td></tr>
+          </tbody>
+        </table>
+        <p>The quotes change with every order while the two links stay fixed. Each link names a source and a lag, the number of days it reaches back. This set of links is Agent A’s causal memory. Agent B has its own links, and one of them reaches a draft quote.</p>
+        <p>The linked quotes are the direct causes of the price in the agent’s history. Under the standard assumptions of causal discovery they form its unique minimal sufficient memory.</p>
+        <p class="theory-eq" role="math" aria-label="Y t is independent of the history before t outside M t, given X t and M t"><var>Y<sub>t</sub></var><span class="rel">⊥</span><b>H</b><sub>&lt;<var>t</var></sub> \ <var>M<sub>t</sub></var><span class="rel">|</span><var>X<sub>t</sub></var>, <var>M<sub>t</sub></var></p>
+        <p>Out of the whole history <b>H</b><sub>&lt;<var>t</var></sub>, only the linked quotes <var>M<sub>t</sub></var> matter once today’s order <var>X<sub>t</sub></var> is known. The rest adds nothing about the price <var>Y<sub>t</sub></var>. Every sufficient memory must contain the linked quotes, so no smaller set works.</p>
+        <p>The agent applies the same private rule to every order, so its past decisions are repeated samples of the same links. Two temporal causal discovery methods, PCMCI+ and GRACE, recover the links from the log alone. For a new order the recovered links say which records to retrieve. For a past order they say which sources the price depended on.</p>
       </section>
     </div>
   </section>
-  <section id="cite" class="page citation"><div><h2>Citation</h2><p>Code release pending.</p></div><div class="bib"><div><span>BibTeX</span><button id="copy-bib">Copy citation</button></div><pre id="bib">@article{wu2026causalmemory,
+  <section class="workbench" id="workbench" aria-labelledby="work-title">
+    <div class="page">
+      <div class="work-heading"><h2 class="section-title" id="work-title">Evaluation</h2></div>
+      <section id="read" class="experiment" aria-labelledby="exp-prices">
+        <header class="experiment-heading"><h3 id="exp-prices">Can the agent reproduce its prices with less history?</h3>
+          <p id="comparison-intro"></p></header>
+        <table class="method-results" id="method-results">
+          <thead><tr><th scope="col">Memory method</th><th scope="col">Mean history tokens</th><th scope="col">Matching decisions</th></tr></thead>
+          <tbody></tbody>
+        </table>
+        <details class="exp-detail" id="mismatches">
+          <summary>Inspect a mismatch <span id="mismatch-count"></span></summary>
+          <div class="exp-detail-body">
+            <p id="mismatch-note"></p>
+            <label class="case-picker">Decision <select id="mismatch-order"></select></label>
+            <div id="mismatch-result" aria-live="polite"></div>
+          </div>
+        </details>
+      </section>
+      <section id="audit" class="experiment" aria-labelledby="exp-source">
+        <header class="experiment-heading"><h3 id="exp-source">Which methods identified the sources that affected the price?</h3>
+          <p id="audit-intro"></p></header>
+        <table class="method-results" id="source-results" aria-labelledby="exp-source">
+          <thead><tr><th scope="col">Attribution method</th><th scope="col">Source precision</th><th scope="col">Source recall</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </section>
+      <section id="takeaway" class="experiment exp-prose" aria-labelledby="exp-takeaway">
+        <header class="experiment-heading"><h3 id="exp-takeaway">Can we tell when a normal-looking price relied on a draft?</h3></header>
+        <p>PCMCI+ and GRACE reproduce 358 and 369 of the 384 full-history decisions from less than 1% of the history. A matching price still says nothing about its sources. Agent B’s prices match too, and its rule uses draft quotes that are not authorized for pricing.</p>
+        <p>Raising a draft changed the price in 189 of the 378 audited decisions. A method flags a decision when the sources it selected include a draft. GRACE flags 187 of the 189 and PCMCI+ flags 163. Neither flags any of the other 189. Sparse regression flags all 378, because drafts move with the approved quotes and it keeps them for every agent.</p>
+      </section>
+    </div>
+  </section>
+  <section id="cite" class="page citation"><h2 class="section-title">Citation</h2><div class="bib"><div><span>BibTeX</span><button id="copy-bib">Copy citation</button></div><pre id="bib">@article{wu2026causalmemory,
   title  = {Causal Memory for LLM Agents},
   author = {Wu, Mian and Zheng, Yujia},
   year   = {2026}
