@@ -24,7 +24,7 @@
 #mismatch-count { display: inline-block; margin-left: 7px; font-weight: 400; }
 .exp-detail-body { padding: 6px 0 10px; }
 .case-picker { display: inline-flex; font-size: 17px; flex-wrap: wrap; align-items: baseline; gap: 6px; }
-.case-picker select { max-width: 100%; padding: 4px 28px 4px 8px; font-size: 16px; color: var(--ink); background: var(--paper); border: 1px solid var(--rule); border-radius: 4px; }
+.case-picker select { max-width: 100%; padding: 4px 7px; font-size: 16px; color: var(--ink); background: var(--paper); border: 1px solid var(--rule); border-radius: 4px; }
 .exp-prices { margin: 12px 0; }
 .exp-prices .exp-different { color: var(--exp-accent); font-weight: 700; }
 @media (max-width: 720px) {
