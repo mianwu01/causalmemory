@@ -186,7 +186,7 @@
 #night-bridge p { max-width:78ch; margin:0 0 5px; }
 #night-bridge a { color:var(--dispatch); text-decoration:underline; text-underline-offset:3px; }
 #night-plot { display: block; width: 100%; }
-.atlas-lede { max-width: 62ch; margin: 22px auto 0; color: var(--plot-muted); font: 430 clamp(16px, 1.3vw, 19px)/1.5 var(--sans); letter-spacing: -.012em; }
+.atlas-lede { max-width: 68ch; margin: 22px auto 0; color: var(--plot-muted); font: 430 clamp(16px, 1.3vw, 19px)/1.5 var(--sans); letter-spacing: -.012em; }
 .night-rules { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px 22px; margin: 0 0 8px; padding: 0; list-style: none; color: var(--plot-muted); font: 430 14px/1.45 var(--sans); }
 .night-rules b { font-weight: 620; }
 .rule-dispatch { color: var(--dispatch); }

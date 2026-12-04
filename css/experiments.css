@@ -10,6 +10,9 @@
 .experiment { padding: 26px 0 32px; border-top: 1px solid var(--hairline); }
 .experiment-heading h3 { margin: 0; color: var(--ink); font: 620 clamp(22px, 2vw, 28px)/1.2 var(--sans); letter-spacing: -.03em; }
 .experiment-heading p, .exp-detail-body > p { margin: 10px 0 16px; font: 400 19px/1.6 var(--serif); color: var(--ink); }
+/* The first paragraph under each Evaluation question answers it. The next one says how it was measured. */
+.experiment-heading .exp-answer { margin-bottom: 8px; font-weight: 520; }
+.experiment-heading .exp-answer + p { margin-top: 0; font-size: 18px; color: var(--ink-2); }
 .method-results, .exp-prices { width: 100%; border-collapse: collapse; table-layout: fixed; font-family: var(--sans); font-variant-numeric: lining-nums; }
 .method-results th, .method-results td, .exp-prices th, .exp-prices td { padding: 8px 12px; border-bottom: 1px solid var(--hairline); text-align: left; font-size: 16px; font-weight: 400; }
 .method-results thead th, .exp-prices thead th { border-bottom-color: var(--rule); color: var(--ink-2); font-weight: 620; }

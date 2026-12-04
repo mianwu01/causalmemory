@@ -36,7 +36,7 @@
         <a id="paper-link"><svg aria-hidden="true" viewBox="0 0 18 20"><path d="M3.5 1.5h7l4 4v13h-11zM10.5 1.5v4h4M6.5 10h5M6.5 13h4"/></svg>Paper</a>
         <span class="paper-status" lang="en">arXiv forthcoming</span>
       </div>
-      <p class="atlas-lede">An agent’s history can outgrow its prompt. Causal memory learns which records to keep from earlier decision logs, without seeing the agent’s private rule.</p>
+      <p class="atlas-lede">Instead of retrieving past records by recency or similarity, Causal Memory runs temporal causal discovery on an agent’s decision logs and keeps only the records its decisions depend on. This lets the agent act on a few hundred tokens of history and lets us trace each decision to the sources it used, without reading the agent’s instructions.</p>
     </header>
     <section class="night pair sheet" id="example" aria-labelledby="demo-title">
       <h2 class="section-title" id="demo-title">Demo</h2>
@@ -133,6 +133,7 @@
       <div class="work-heading"><h2 class="section-title" id="work-title">Evaluation</h2></div>
       <section id="read" class="experiment" aria-labelledby="exp-prices">
         <header class="experiment-heading"><h3 id="exp-prices">Can the agent reproduce its prices with less history?</h3>
+          <p class="exp-answer">Causal memory supplies about 300 history tokens per decision where full history supplies 34,617. The agent reproduces 358 of its 384 decisions with PCMCI+ and 369 with GRACE. Held to a 1,024-token budget, no other method reproduces more than 4 of them.</p>
           <p id="comparison-intro"></p></header>
         <table class="method-results" id="method-results">
           <thead><tr><th scope="col">Memory method</th><th scope="col">Mean history tokens</th><th scope="col">Matching decisions</th></tr></thead>
@@ -149,6 +150,7 @@
       </section>
       <section id="audit" class="experiment" aria-labelledby="exp-source">
         <header class="experiment-heading"><h3 id="exp-source">Which methods identified the sources that affected the price?</h3>
+          <p class="exp-answer">Every source selected by PCMCI+ and GRACE changed a price when we raised it. Marginal association and sparse regression select almost every source, and more than 40% of their selections changed nothing.</p>
           <p id="audit-intro"></p></header>
         <table class="method-results" id="source-results" aria-labelledby="exp-source">
           <thead><tr><th scope="col">Attribution method</th><th scope="col">Source precision</th><th scope="col">Source recall</th></tr></thead>
@@ -157,6 +159,7 @@
       </section>
       <section id="drafts" class="experiment" aria-labelledby="exp-drafts">
         <header class="experiment-heading"><h3 id="exp-drafts">Which decisions used a draft?</h3>
+          <p class="exp-answer">GRACE caught 187 of the 189 decisions that used a draft and PCMCI+ caught 163. Neither raised a false alarm. Sparse regression flagged all 378 decisions.</p>
           <p id="drafts-intro"></p></header>
         <table class="method-results" id="draft-results" aria-labelledby="exp-drafts">
           <thead><tr><th scope="col">Method</th><th scope="col" id="drafts-caught">Caught</th><th scope="col" id="drafts-false">False alarms</th></tr></thead>
