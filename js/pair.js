@@ -6,11 +6,12 @@ import { createPairFigure } from "./pair-figure.js";
 import { quoteEvidence } from "./pair-evidence.js";
 
 const ORDER_DAY = 10;
+const STEP_MS = 3000, SCAN_MS = 135;
 const WINDOW = ORDER_DAY - 1;
 const STEPS = {
   retrieval: ["Search", "Budget", "Compare"],
   correlation: ["Past orders", "Association", "Today"],
-  causal: ["Past orders", "Adjust", "Today"],
+  causal: ["Past orders", "Hold others fixed", "Today"],
 };
 const AGENTS = ["A", "B"];
 const channelOf = id => id.split(":")[1];
@@ -138,7 +139,7 @@ export async function initPair() {
     if (!method) return { idle: true, kept: revealed ? agent.rule : new Set(), count: "", text: "Choose a method to see how it selects quotes for this order." };
     const past = agent.evidence.n + " earlier orders";
     if (state.method === "retrieval") {
-      if (step === 0) return { kept: new Set(), scan: true, text: "Today’s order names no earlier day. Follow the visible quotes in the order BM25 returned them." };
+      if (step === 0) return { kept: new Set(), scan: true, text: "Today’s order names no earlier day. Follow the visible quotes in the order a keyword search returned them." };
       const kept = new Set(agent.returned);
       if (step === 1) return { kept, text: "All " + agent.recordsRead + " returned records fit in the budget (" + agent.tokensRead.toLocaleString("en-US") + " history tokens), including every quote shown here." };
       return { kept, text: "Retrieval kept both rows. The solid lines show the " + agent.rule.size + " quotes " + name + " actually used." };
@@ -150,15 +151,15 @@ export async function initPair() {
     };
     if (method === "correlation") {
       const kept = agent.correlation;
-      if (step === 1) return { kept, view: "score", text: "An upward tilt means higher quotes went with higher prices. The filled boxes passed the correlation test across the historical orders." };
+      if (step === 1) return { kept, view: "score", text: "An upward tilt means higher quotes went with higher prices. The filled boxes mark the time gaps where that tilt held up across the past orders." };
       const selected = "Those same positions select " + kept.size + " quotes for today";
       const extra = [...kept].filter(key => !agent.rule.has(key)).length;
       return { kept, text: selected + ", including " + extra + " outside " + name + "’s rule." };
     }
     const kept = agent.pcmci;
     if (step === 1) return { kept, view: "adjusted", text: agent.id === "B" ?
-      "Hold the other recovered sources fixed. The drafts one and two days back flatten, while the draft five days back still slopes upward." :
-      "Hold the other recovered sources fixed. The draft plots flatten, while the approved quotes three and five days back still track the price." };
+      "Hold the other linked quotes fixed. The drafts one and two days back flatten, while the draft five days back still slopes upward." :
+      "Hold the other linked quotes fixed. The draft plots flatten, while the approved quotes three and five days back still track the price." };
     const quotes = Object.keys(sources).flatMap(row => {
       const dates = days.filter(day => kept.has(row + "@" + day));
       if (dates.length === 0) return [];
@@ -180,7 +181,7 @@ export async function initPair() {
     const priceLabel = shownPrice === null ? "—" : money(shownPrice);
 
     root.querySelectorAll("[data-pair-agent]").forEach(button => button.setAttribute("aria-pressed", String(button.dataset.pairAgent === state.agent)));
-    root.querySelectorAll("[data-pair-method]").forEach(button => button.setAttribute("aria-pressed", String(button.dataset.pairMethod === state.method)));
+    root.querySelectorAll("[data-pair-method]").forEach(button => button.setAttribute("aria-pressed", String(!showRule && button.dataset.pairMethod === state.method)));
     root.querySelectorAll("[data-pair-raised]").forEach(button => button.setAttribute("aria-pressed", String((button.dataset.pairRaised === "true") === state.raised)));
 
     $("#pair-value-who").textContent = name + "’s " + (agent.custom ? "edited price" : raised ? "replayed price" : "price");
@@ -220,21 +221,19 @@ export async function initPair() {
     $("#pair-edit-instruction").textContent = state.editing ? "Select or clear quotes for " + name + ". With two quotes, the earlier one gets " +
       model[agent.id].terms[0].weight + "% (approved first on the same day). Other selections use the average." :
       "Showing your edited rule for " + name + ".";
-    $("#pair-method-controls").hidden = showRule;
     $(".pair-finding", root).hidden = showRule;
 
-    $("#pair-steps").hidden = !state.method;
+    $("#pair-steps").hidden = !state.method || showRule;
     if (state.method) root.querySelectorAll("[data-pair-step]").forEach((button, i) => {
       button.textContent = (i + 1) + " " + STEPS[state.method][i];
       if (i === state.step) button.setAttribute("aria-current", "step");
       else button.removeAttribute("aria-current");
     });
     $("#pair-play").textContent = playing ? "Pause" : "Replay";
-    $("#pair-count").textContent = result.count ?? (result.kept.size + " of " + allQuotes.size + " quotes kept");
+    $("#pair-count").textContent = showRule ? "" : result.count ?? (result.kept.size + " of " + allQuotes.size + " quotes kept");
     $("#pair-kept").textContent = result.text;
     const axisNote = result.view === "adjusted" ?
-      "After the PCMCI+ fit, each dot shows the remaining variation in one order’s quote (horizontal) and pre-discount price (vertical)." :
-      result.view === "score" ? "The number r measures how closely the earlier quote and the unit price move together." : "";
+      "Each dot is one past order after removing what the other linked quotes already explain. Its quote runs across and its price before the discount runs up." : "";
     $("#pair-axes").textContent = axisNote;
     $("#pair-axes").hidden = !axisNote;
 
@@ -301,11 +300,11 @@ export async function initPair() {
       scanning++;
       paintScan();
       if (scanning >= order.length) clearInterval(scanTimer);
-    }, 135);
+    }, SCAN_MS);
     if (playing && state.step < 2) replayTimer = setTimeout(() => {
       state.step++;
       enterStep();
-    }, 4600);
+    }, scan ? Math.max(STEP_MS, order.length * SCAN_MS + 1000) : STEP_MS);
     else if (playing) stop();
   }
 
@@ -313,6 +312,8 @@ export async function initPair() {
     stop();
     if (change.method || change.agent || "step" in change) resultRuleDismissed = false;
     if (change.method) {
+      edits.clear();
+      state.editing = false;
       state.step = 0;
       playing = true;
     }
