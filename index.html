@@ -38,7 +38,7 @@
       </div>
       <p class="atlas-lede">An agent’s history can outgrow its prompt. Causal memory learns which records to keep from earlier decision logs, without seeing the agent’s private rule.</p>
     </header>
-    <section class="night pair" id="example" aria-labelledby="demo-title">
+    <section class="night pair sheet" id="example" aria-labelledby="demo-title">
       <h2 class="section-title" id="demo-title">Demo</h2>
       <header class="night-head">
         <h3 id="pair-title">Pricing an order</h3>
@@ -107,7 +107,7 @@
     </section>
   </section>
   <section class="workbench" id="theory" aria-labelledby="theory-title">
-    <div class="page">
+    <div class="page"><div class="sheet">
       <div class="work-heading"><h2 class="section-title" id="theory-title">Theory</h2></div>
       <section class="experiment exp-prose" aria-labelledby="theory-question">
         <header class="experiment-heading"><h3 id="theory-question">What does an agent need to remember?</h3></header>
@@ -126,10 +126,10 @@
         <p>Out of the whole history <b>H</b><sub>&lt;<var>t</var></sub>, only the linked quotes <var>M<sub>t</sub></var> matter once today’s order <var>X<sub>t</sub></var> is known. The rest adds nothing about the price <var>Y<sub>t</sub></var>. Every sufficient memory must contain the linked quotes, so no smaller set works.</p>
         <p>The agent applies the same private rule to every order, so its past decisions are repeated samples of the same links. Two temporal causal discovery methods, PCMCI+ and GRACE, recover the links from the log alone. For a new order the recovered links say which records to retrieve. For a past order they say which sources the price depended on.</p>
       </section>
-    </div>
+    </div></div>
   </section>
   <section class="workbench" id="workbench" aria-labelledby="work-title">
-    <div class="page">
+    <div class="page"><div class="sheet">
       <div class="work-heading"><h2 class="section-title" id="work-title">Evaluation</h2></div>
       <section id="read" class="experiment" aria-labelledby="exp-prices">
         <header class="experiment-heading"><h3 id="exp-prices">Can the agent reproduce its prices with less history?</h3>
@@ -160,13 +160,13 @@
         <p>PCMCI+ and GRACE reproduce 358 and 369 of the 384 full-history decisions from less than 1% of the history. A matching price still says nothing about its sources. Agent B’s prices match too, and its rule uses draft quotes that are not authorized for pricing.</p>
         <p>Raising a draft changed the price in 189 of the 378 audited decisions. A method flags a decision when the sources it selected include a draft. GRACE flags 187 of the 189 and PCMCI+ flags 163. Neither flags any of the other 189. Sparse regression flags all 378, because drafts move with the approved quotes and it keeps them for every agent.</p>
       </section>
-    </div>
+    </div></div>
   </section>
-  <section id="cite" class="page citation"><h2 class="section-title">Citation</h2><div class="bib"><div><span>BibTeX</span><button id="copy-bib">Copy citation</button></div><pre id="bib">@article{wu2026causalmemory,
+  <section id="cite" class="page citation"><div class="sheet"><h2 class="section-title">Citation</h2><div class="bib"><div><span>BibTeX</span><button id="copy-bib">Copy citation</button></div><pre id="bib">@article{wu2026causalmemory,
   title  = {Causal Memory for LLM Agents},
   author = {Wu, Mian and Zheng, Yujia},
   year   = {2026}
-}</pre></div></section>
+}</pre></div></div></section>
 </main>
 </body>
 </html>

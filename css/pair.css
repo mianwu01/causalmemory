@@ -5,16 +5,17 @@
   scroll-margin-top: 12px;
   --pair-text: #111;
   --pair-detail: #374151;
-  --pair-type: Georgia, "Times New Roman", serif;
+  --pair-type: var(--sans);
+  --pair-prose: var(--serif);
   color: var(--pair-text);
 }
 .pair + .night { margin-top: clamp(30px, 3.6vw, 56px); }
-.pair .night-head { column-gap: 22px; border-top: 1px solid var(--train-tool-edge); }
-.pair #pair-title { font: 600 clamp(25px, 2.1vw, 32px)/1.14 var(--pair-type); letter-spacing: -.04em; }
+.pair .night-head { column-gap: 22px; padding-top: 0; }
+.pair #pair-title { font: 620 clamp(22px, 2vw, 28px)/1.2 var(--pair-type); letter-spacing: -.03em; }
 .pair .night-instruction { margin: 12px 0 19px; }
-.pair .night-intro { color: var(--pair-text); font: 400 clamp(17px, 1.35vw, 20px)/1.4 var(--pair-type); letter-spacing: 0; }
+.pair .night-intro { color: var(--pair-text); font: 400 clamp(18px, 1.4vw, 20px)/1.45 var(--pair-prose); letter-spacing: 0; }
 .pair .night-decision { color: var(--pair-text); font-family: var(--pair-type); }
-.pair .night-decision strong { font: 600 clamp(25px, 2.35vw, 34px)/1.1 var(--pair-type); font-variant-numeric: lining-nums tabular-nums; letter-spacing: -.035em; }
+.pair .night-decision strong { font: 600 clamp(25px, 2.35vw, 34px)/1.1 var(--pair-type); font-variant-numeric: lining-nums; letter-spacing: -.035em; }
 #pair-value-short { display: none; }
 
 .pair-brief {
@@ -25,8 +26,10 @@
 }
 .pair-card {
   min-width: 0;
-  padding: 12px 0 0;
-  border-top: 1px solid var(--train-tool-edge);
+  padding: 14px 18px 16px;
+  border: 1px solid var(--card-edge);
+  border-radius: 12px;
+  background: var(--canvas);
 }
 .pair-card h4 svg { color: var(--dispatch); }
 .pair-locked h4 svg { color: var(--board); }
@@ -37,7 +40,7 @@
   gap: 2px 9px;
   margin: 0 0 7px;
   color: var(--pair-text);
-  font: 700 15px/1.35 var(--pair-type);
+  font: 650 15px/1.35 var(--pair-type);
   letter-spacing: -.015em;
 }
 .pair-card h4 svg {
@@ -58,7 +61,7 @@
 #pair-rule-toggle[aria-expanded="false"] .pair-eye-icon,
 #pair-rule-toggle[aria-expanded="true"] .pair-lock-icon { display: none; }
 #pair-rule-details { margin-top: 6px; }
-.pair-card p { margin: 0; color: var(--pair-text); font: 400 clamp(16px, 1.18vw, 18px)/1.48 var(--pair-type); }
+.pair-card p { margin: 0; color: var(--pair-text); font: 400 clamp(17px, 1.25vw, 19px)/1.5 var(--pair-prose); }
 .pair-card .pair-sum {
   margin-top: 8px;
   border-left: 2px solid var(--board);
@@ -80,7 +83,7 @@
   border-top: 1px solid var(--plot-rule);
 }
 .pair-label { color: var(--pair-text); font: 600 15px/1.4 var(--pair-type); }
-.pair-count { color: var(--train-selected); font: 600 14px/1.4 var(--pair-type); font-variant-numeric: lining-nums tabular-nums; }
+.pair-count { color: var(--train-selected); font: 600 14px/1.4 var(--pair-type); font-variant-numeric: lining-nums; }
 .pair .night-modes { gap: 5px; padding: 0; border: 0; background: transparent; flex-wrap: wrap; }
 .pair .night-modes button {
   min-height: 32px;
@@ -88,12 +91,12 @@
   color: var(--pair-text);
   background: var(--plot-paper);
   border-color: var(--train-tool-edge);
-  font: 400 14px/1.3 var(--pair-type);
+  font: 500 14px/1.3 var(--pair-type);
   letter-spacing: 0;
 }
 .pair .night-modes button[aria-pressed="true"] { color: var(--train-selected); border-color: var(--train-selected); }
 .pair .night-head .night-modes button[aria-pressed="true"] { color: var(--plot-paper); background: var(--plot-ink); border-color: var(--plot-ink); }
-.pair-finding { margin: 0 0 13px; padding: 5px 0 5px 13px; color: var(--pair-text); font: 400 16px/1.5 var(--pair-type); }
+.pair-finding { margin: 0 0 13px; padding: 5px 0 5px 13px; color: var(--pair-text); font: 400 17px/1.5 var(--pair-prose); }
 #pair-method-label { flex-basis: 100%; margin: 0; }
 .pair-steps { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
 .pair-steps[hidden], #pair-axes[hidden] { display: none; }
@@ -102,13 +105,13 @@
 .pair-steps button:hover { text-decoration: underline; }
 #pair-axes { display: block; margin: 4px 0 0; font: 400 13px/1.4 var(--pair-type); }
 .pair-replay { margin-top: 4px; padding-top: 12px; border-top: 1px solid var(--plot-rule); }
-.pair-replay-result { flex: 1 1 34ch; color: var(--pair-text); font: 400 15px/1.45 var(--pair-type); }
+.pair-replay-result { flex: 1 1 34ch; color: var(--pair-text); font: 400 16px/1.45 var(--pair-prose); }
 .pair-replay:has([data-pair-raised="true"][aria-pressed="true"]) .pair-replay-result { color: var(--plot-ink); }
 .pair-foot {
   padding-top: 12px;
   border-top: 1px solid var(--plot-rule);
   color: var(--plot-ink);
-  font: 400 15px/1.5 var(--pair-type);
+  font: 400 16px/1.5 var(--pair-prose);
 }
 .pair-foot p { max-width: 78ch; margin: 0 0 5px; }
 .pair-foot nav { display: flex; flex-wrap: wrap; gap: 3px 22px; }
@@ -134,11 +137,11 @@
 .pair-figure[data-editing="true"] .pair-chip:hover .tf-node-body { stroke: var(--tf-track); stroke-width: 2; }
 .pair-figure .pair-chip:focus-visible { outline: none; }
 .pair-figure .pair-chip:focus-visible .tf-node-body { stroke: var(--plot-ink); stroke-width: 2.6; stroke-dasharray: none; }
-.pair-edit-help { display: flex; align-items: baseline; flex-wrap: wrap; gap: 5px 14px; margin: 0 0 10px; font: 400 14px/1.45 var(--pair-type); }
+.pair-edit-help { display: flex; align-items: baseline; flex-wrap: wrap; gap: 5px 14px; margin: 0 0 10px; font: 400 15px/1.45 var(--pair-prose); }
 .pair-edit-help button { color: var(--train-selected); text-decoration: underline; text-underline-offset: 3px; }
-.pair-figure .tf-node-value { fill: var(--pair-text); font: 600 13px var(--pair-type); font-variant-numeric: lining-nums tabular-nums; letter-spacing: -.025em; }
+.pair-figure .tf-node-value { fill: var(--pair-text); font: 600 13px var(--pair-type); font-variant-numeric: lining-nums; letter-spacing: -.025em; }
 .pair-figure :is(.tf-time,.tf-axis-label,.tf-source-name) { fill: var(--pair-text); font-family: var(--pair-type); }
-.pair-figure .tf-time { font-size: 13px; font-variant-numeric: lining-nums tabular-nums; }
+.pair-figure .tf-time { font-size: 13px; font-variant-numeric: lining-nums; }
 .pair-figure .tf-axis-label { font-size: 13px; }
 .pair-figure .tf-pair-ring { stroke-width: 1.35px; }
 .pair-figure .tf-paired .tf-node-body { stroke-width: 1.9; }
@@ -206,7 +209,7 @@
 }
 @media (max-width: 740px) {
   .pair-brief { grid-template-columns: minmax(0, 1fr); gap: 12px; }
-  .pair-card { padding-top: 10px; }
+  .pair-card { padding: 12px 14px 14px; }
 }
 @media (max-width: 525px) {
   .pair .night-head { grid-template-columns: 1fr max-content; grid-template-areas: "title title" "modes result"; }

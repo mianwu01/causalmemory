@@ -1,16 +1,18 @@
 #workbench {
   --exp-accent: #6939c9;
   --exp-tint: #f5f1ff;
-  background: var(--paper);
-  font-family: Georgia, "Times New Roman", serif;
+  font-family: var(--serif);
 }
-#workbench .work-heading, #demo-title { margin-bottom: 26px; }
-.experiment { padding: 22px 0 30px; border-top: 1px solid var(--rule); }
-.experiment-heading h3 { color: var(--ink); font: 600 clamp(21px, 2vw, 29px)/1.2 Georgia, serif; letter-spacing: -.025em; }
-.experiment-heading p, .exp-detail-body > p { margin: 8px 0 15px; font: 400 18px/1.55 Georgia, serif; color: var(--ink); }
-.method-results, .exp-prices { width: 100%; border-collapse: collapse; table-layout: fixed; font-variant-numeric: lining-nums tabular-nums; }
-.method-results th, .method-results td, .exp-prices th, .exp-prices td { padding: 8px 12px; border-bottom: 1px solid var(--hairline); text-align: left; font-size: 17px; font-weight: 400; }
-.method-results thead th, .exp-prices thead th { border-bottom-color: var(--rule); font-weight: 700; }
+#workbench .work-heading, #theory .work-heading, #demo-title { margin-bottom: 14px; }
+.work-heading + .experiment { border-top: 0; padding-top: 0; }
+.sheet > .experiment:last-child { padding-bottom: 0; }
+.sheet > .experiment:last-child > p:last-child { margin-bottom: 0; }
+.experiment { padding: 26px 0 32px; border-top: 1px solid var(--hairline); }
+.experiment-heading h3 { margin: 0; color: var(--ink); font: 620 clamp(22px, 2vw, 28px)/1.2 var(--sans); letter-spacing: -.03em; }
+.experiment-heading p, .exp-detail-body > p { margin: 10px 0 16px; font: 400 19px/1.6 var(--serif); color: var(--ink); }
+.method-results, .exp-prices { width: 100%; border-collapse: collapse; table-layout: fixed; font-family: var(--sans); font-variant-numeric: lining-nums; }
+.method-results th, .method-results td, .exp-prices th, .exp-prices td { padding: 8px 12px; border-bottom: 1px solid var(--hairline); text-align: left; font-size: 16px; font-weight: 400; }
+.method-results thead th, .exp-prices thead th { border-bottom-color: var(--rule); color: var(--ink-2); font-weight: 620; }
 .method-results th:first-child { width: 26%; }
 .method-results .exp-causal { background: var(--exp-tint); }
 .method-results .exp-causal th { color: var(--exp-accent); font-weight: 700; }
@@ -19,11 +21,11 @@
 .exp-reading i::before { display: block; content: ""; width: var(--amount); height: 100%; border-radius: inherit; background: var(--ink-3); }
 .exp-causal .exp-reading i::before { background: var(--exp-accent); }
 .exp-detail { padding: 10px 0; }
-.exp-detail > summary { width: fit-content; max-width: 100%; cursor: pointer; color: var(--ink); font: 600 17px/1.55 Georgia, serif; }
+.exp-detail > summary { width: fit-content; max-width: 100%; cursor: pointer; color: var(--ink); font: 600 16px/1.55 var(--sans); }
 .exp-detail > summary::marker { color: var(--exp-accent); }
 #mismatch-count { display: inline-block; margin-left: 7px; font-weight: 400; }
 .exp-detail-body { padding: 6px 0 10px; }
-.case-picker { display: inline-flex; font-size: 17px; flex-wrap: wrap; align-items: baseline; gap: 6px; }
+.case-picker { display: inline-flex; font: 400 16px/1.5 var(--sans); flex-wrap: wrap; align-items: baseline; gap: 6px; }
 .case-picker select { max-width: 100%; padding: 4px 7px; font-size: 16px; color: var(--ink); background: var(--paper); border: 1px solid var(--rule); border-radius: 4px; }
 .exp-prices { margin: 12px 0; }
 .exp-prices .exp-different { color: var(--exp-accent); font-weight: 700; }
@@ -38,9 +40,8 @@
 }
 
 /* Theory band and the closing note of Evaluation. Both reuse the Evaluation typography. */
-#theory { --exp-accent: #6939c9; --exp-tint: #f5f1ff; background: var(--paper); font-family: Georgia, "Times New Roman", serif; }
-#theory .work-heading { margin-bottom: 26px; }
-.exp-prose > p { margin: 8px 0 15px; font: 400 18px/1.55 Georgia, serif; color: var(--ink); }
+#theory { --exp-accent: #6939c9; --exp-tint: #f5f1ff; font-family: var(--serif); }
+.exp-prose > p { margin: 10px 0 16px; font: 400 19px/1.6 var(--serif); color: var(--ink); }
 .exp-prose sub { font-size: .82em; line-height: 0; }
 .exp-prose .shift { margin: 16px 0 20px; }
 .exp-prose .shift th:first-child { width: 20%; }
@@ -51,7 +52,5 @@
   #theory { --exp-accent: #bd9cff; --exp-tint: #221c32; }
 }
 
-/* Theory, Evaluation and Citation share one column in the middle of the page. */
-:is(#theory, #workbench) > .page > *, #cite > * { width: 100%; max-width: 60rem; margin-inline: auto; }
 #cite .bib pre { font-size: 15px; }
-@media (max-width: 720px) { .experiment-heading p, .exp-detail-body > p, .exp-prose > p { font-size: 17px; } }
+@media (max-width: 720px) { .experiment-heading p, .exp-detail-body > p, .exp-prose > p { font-size: 18px; } }

@@ -19,9 +19,9 @@
   --train-disabled: #6b7280;
   --train-brand: linear-gradient(to right, #3f83f8, #9061f9 60%);
   color: var(--plot-ink);
-  background: var(--plot-paper);
-  padding-bottom: clamp(21px, 2.7vw, 42px);
+  padding-bottom: clamp(20px, 2.4vw, 36px);
 }
+.atlas .sheet { --plot-paper: var(--card); }
 .atlas-opening {
   padding-block: clamp(42px, 4.9vw, 77px) clamp(35px, 3.7vw, 58px);
   text-align: center;
@@ -56,11 +56,11 @@
   margin-top: clamp(21px, 2.15vw, 34px);
 }
 .atlas-authors > div { display: grid; align-content: start; gap: 3px; }
-.paper-resource { display:flex; align-items:baseline; justify-content:center; flex-wrap:wrap; gap:5px 12px; margin-top:18px; }
-#paper-link { display:inline-flex; align-items:center; gap:6px; color:var(--plot-ink); font:620 14px/1.4 var(--sans); }
+.paper-resource { display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:6px 12px; margin-top:20px; }
+#paper-link { display:inline-flex; align-items:center; gap:7px; padding:7px 16px; border:1px solid var(--card-edge); border-radius:999px; background:var(--card); box-shadow:0 1px 2px rgba(16,24,40,.05); color:var(--plot-ink); font:620 14px/1.4 var(--sans); }
 #paper-link svg { width:14px; height:16px; fill:none; stroke:currentColor; stroke-width:1.4; stroke-linejoin:round; }
 .paper-status { color:var(--plot-muted); font:400 13px/1.4 var(--sans); }
-#paper-link[href] { color:var(--dispatch); text-underline-offset:3px; }
+#paper-link[href] { background:var(--plot-ink); border-color:var(--plot-ink); color:var(--card); text-decoration:none; }
 #paper-link[href] + .paper-status { display:none; }
 .atlas-authors b {
   font: 650 clamp(17px, 1.48vw, 22px)/1.25 var(--sans);
