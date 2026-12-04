@@ -1,11 +1,12 @@
 import { $, getJSON } from "./common.js";
 import { initPair } from "./pair.js";
-import { initRead, initSourceResults } from "./read.js";
+import { initDraftResults, initRead, initSourceResults } from "./read.js";
 
 async function boot() {
   const index = await getJSON("data/index.json");
   initRead(index);
   initSourceResults(index);
+  initDraftResults(index);
 
   // Bookmarks from the earlier workbench open the corresponding results table.
   function followLocation() {

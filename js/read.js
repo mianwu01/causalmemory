@@ -1,4 +1,4 @@
-import { $, BACKWARD, decs, DEPTS, DEPT_LABEL, depName, FORWARD, METHODS, money, OURS, unitOf } from "./common.js";
+import { $, BACKWARD, channelOf, decs, DEPTS, DEPT_LABEL, depName, FORWARD, METHODS, money, OURS, unitOf } from "./common.js";
 import { auditStats } from "./audit.js";
 
 const number = new Intl.NumberFormat("en-US", { maximumFractionDigits: 1 });
@@ -22,6 +22,23 @@ export function initSourceResults(index) {
     number.format(active) + " confirmed decision–source pairs the method found.";
   $("#source-results tbody").innerHTML = totals.map(({method, prec, rec}) =>
     resultRow(method, reading(number.format(prec * 100) + "%", prec), reading(number.format(rec * 100) + "%", rec))).join("");
+}
+
+const DRAFT_METHODS = ["sparse_regression", "pcmci_plus", "grace"];
+const usesDraft = sources => sources.some(source => channelOf(source) === "draft");
+
+export function initDraftResults(index) {
+  const audited = index.rows.filter(row => row.iv);
+  const used = audited.filter(row => usesDraft(row.truth)), clean = audited.filter(row => !usesDraft(row.truth));
+  $("#drafts-intro").textContent = "Raising the draft quotes changed the price in " + used.length + " of the " + audited.length +
+    " decisions. A method flags a decision if a draft is among the sources it selected.";
+  $("#drafts-caught").textContent = "Caught, of " + used.length + " that used a draft";
+  $("#drafts-false").textContent = "False alarms, of " + clean.length + " that did not";
+  $("#draft-results tbody").innerHTML = DRAFT_METHODS.map(method => {
+    const caught = used.filter(row => usesDraft(row.sel[method])).length;
+    const alarms = clean.filter(row => usesDraft(row.sel[method])).length;
+    return resultRow(method, reading(caught, caught / used.length), reading(alarms, alarms / clean.length));
+  }).join("");
 }
 
 export function initRead(index) {

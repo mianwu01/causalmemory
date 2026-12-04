@@ -155,10 +155,13 @@
           <tbody></tbody>
         </table>
       </section>
-      <section id="takeaway" class="experiment exp-prose" aria-labelledby="exp-takeaway">
-        <header class="experiment-heading"><h3 id="exp-takeaway">Can we tell when a normal-looking price relied on a draft?</h3></header>
-        <p>PCMCI+ and GRACE reproduce 358 and 369 of the 384 full-history decisions from less than 1% of the history. A matching price still says nothing about its sources. Agent B’s prices match too, and its rule uses draft quotes that are not authorized for pricing.</p>
-        <p>Raising a draft changed the price in 189 of the 378 audited decisions. A method flags a decision when the sources it selected include a draft. GRACE flags 187 of the 189 and PCMCI+ flags 163. Neither flags any of the other 189. Sparse regression flags all 378, because drafts move with the approved quotes and it keeps them for every agent.</p>
+      <section id="drafts" class="experiment" aria-labelledby="exp-drafts">
+        <header class="experiment-heading"><h3 id="exp-drafts">Which decisions used a draft?</h3>
+          <p id="drafts-intro"></p></header>
+        <table class="method-results" id="draft-results" aria-labelledby="exp-drafts">
+          <thead><tr><th scope="col">Method</th><th scope="col" id="drafts-caught">Caught</th><th scope="col" id="drafts-false">False alarms</th></tr></thead>
+          <tbody></tbody>
+        </table>
       </section>
     </div></div>
   </section>
