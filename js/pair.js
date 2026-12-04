@@ -233,7 +233,8 @@ export async function initPair() {
     $("#pair-count").textContent = showRule ? "" : result.count ?? (result.kept.size + " of " + allQuotes.size + " quotes kept");
     $("#pair-kept").textContent = result.text;
     const axisNote = result.view === "adjusted" ?
-      "Each dot is one past order after removing what the other linked quotes already explain. Its quote runs across and its price before the discount runs up." : "";
+      "Each dot is one past order after removing what the other linked quotes already explain. Its quote runs across and its price before the discount runs up." :
+      result.view === "score" ? "The number r measures how closely the earlier quote and the unit price move together." : "";
     $("#pair-axes").textContent = axisNote;
     $("#pair-axes").hidden = !axisNote;
 

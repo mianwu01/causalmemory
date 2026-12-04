@@ -156,6 +156,7 @@
 .pair-figure .pair-chip.pair-scanning .tf-node-body { fill: var(--tf-hover); stroke: var(--plot-ink); stroke-width: 2.4; }
 .pair-cloud circle { fill: var(--tf-track); opacity: .74; transition: transform 520ms ease; }
 .pair-cloud-axis { stroke: var(--tf-track); opacity: .26; stroke-width: .7; }
+.pair-score { fill: var(--pair-text); font: 600 10px var(--pair-type); }
 .pair-figure[data-view="values"] .pair-cloud,
 .pair-figure:not([data-view="values"]) .pair-chip .tf-node-value { display: none; }
 .pair-figure:not([data-view="values"]) .pair-chip { pointer-events: auto; }

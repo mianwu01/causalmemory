@@ -27,7 +27,9 @@ export function quoteEvidence(deployment, fitDays, sources, dept, today, parents
     const rawX = center(x), adjustedX = resid(x, others), adjustedY = resid(price, others);
     xExtent = Math.max(xExtent, ...rawX.map(Math.abs), ...adjustedX.map(Math.abs));
     yExtent = Math.max(yExtent, ...adjustedY.map(Math.abs));
-    slots.set(key, {rawX, rawY, adjustedX, adjustedY});
+    const [row, day] = key.split("@");
+    const score = scores.find(edge => edge.var === sources[row] && edge.lag === today - Number(day));
+    slots.set(key, {rawX, rawY, adjustedX, adjustedY, r: score.r});
   }
   return { slots, xExtent, yExtent, n: orders.length };
 }

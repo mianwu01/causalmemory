@@ -82,22 +82,26 @@ export function createPairFigure(svg, onAgent, onQuote) {
     if (!item.cloud) {
       const group = el("g", { class: "pair-cloud" }), axis = path("pair-cloud-axis");
       const points = series.rawX.map(() => el("circle", { r: 1.55 }));
+      const score = el("text", { class: "pair-score", "text-anchor": "middle" });
       const title = el("title");
-      group.append(axis, ...points);
+      group.append(axis, ...points, score);
       item.group.prepend(title);
       item.group.append(group);
-      item.cloud = { points, axis, title };
+      item.cloud = { points, axis, score, title };
     }
-    const { points, axis, title } = item.cloud;
-    const adjusted = state.view === "adjusted";
+    const { points, axis, score, title } = item.cloud;
+    const adjusted = state.view === "adjusted", scored = state.view === "score";
     const xs = adjusted ? series.adjustedX : series.rawX, ys = adjusted ? series.adjustedY : series.rawY;
-    const halfW = width / 2 - 4, halfH = height / 2 - 4;
-    axis.setAttribute("d", "M " + (-halfW) + " 0 h " + (2 * halfW));
+    const halfW = width / 2 - 4, halfH = (height - (scored ? 13 : 0)) / 2 - 4;
+    const midY = scored ? -5 : 0;
+    axis.setAttribute("d", "M " + (-halfW) + " " + midY + " h " + (2 * halfW));
     points.forEach((point, i) => {
       const x = xs[i] * halfW / state.evidence.xExtent;
-      const y = -ys[i] * halfH / state.evidence.yExtent;
+      const y = midY - ys[i] * halfH / state.evidence.yExtent;
       point.style.transform = "translate(" + x.toFixed(2) + "px," + y.toFixed(2) + "px)";
     });
+    score.textContent = scored ? "r " + series.r.toFixed(2) : "";
+    score.setAttribute("y", height / 2 - 3);
     title.textContent = item.group.getAttribute("aria-label");
   }
 
@@ -264,7 +268,7 @@ export function createPairFigure(svg, onAgent, onQuote) {
           const series = state.evidence.slots.get(key);
           item.group.setAttribute("role", "img");
           item.group.setAttribute("aria-label", row + " quote, " + (todayNumber - days[index]) + " days before each order. " +
-            (state.view === "adjusted" ? "Other linked quotes held fixed. " : "") +
+            (state.view === "adjusted" ? "Other linked quotes held fixed. " : "Correlation " + series.r.toFixed(2) + ". ") +
             (state.view === "raw" ? "" : kept.has(key) ? "Retained." : "Outside the selection."));
           showCloud(item, series, chipW, chipH);
         } else if (item.cloud) item.cloud.title.textContent = "";
