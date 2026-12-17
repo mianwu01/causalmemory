@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Causal Memory draft with banana bread</title>
+<meta name="claude:search" content="Draft explainer page for the Causal Memory paper built around a kitchen agent that decides how many loaves of banana bread to bake. Bananas ripen four days after delivery, so the decision depends on an earlier day. The page walks through causal discovery on the delivery log with interactive plots and ends with the evaluation tables of the paper.">
+<meta name="robots" content="noindex">
+<style>
+:root{
+  /* layout: one 700px reading column, interactive stages break out to 980px */
+  color-scheme:light;
+  --ink:#14151A; --mute:#666A76; --paper:#fff; --line:#E1E3E8; --panel:#F6F7F9;
+  --a:#B36B00; --a-fill:#FFC466; --a-soft:#FFF1D6; --a-dot:#C77700;
+  --b:#2C5BD6; --b-soft:#E9F0FD;
+  --hi:#FFE0A3;
+  --f:"Avenir Next",Avenir,"Segoe UI",system-ui,-apple-system,sans-serif;
+  --serif:Georgia,"Times New Roman",serif;
+}
+*{box-sizing:border-box} [hidden]{display:none!important} html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 20px/1.62 var(--f);-webkit-font-smoothing:antialiased}
+main{max-width:700px;margin:0 auto;padding:0 24px 40px}
+h1{font-size:clamp(46px,8vw,76px);line-height:1.02;letter-spacing:-.025em;margin:11vh 0 14px;font-weight:700}
+.sub{font-size:clamp(21px,3vw,27px);line-height:1.35;color:var(--mute);margin:0 0 18px}
+.by{font-size:17px;color:var(--mute);margin:0 0 44px;display:flex;gap:10px;flex-wrap:wrap} .by b{color:var(--ink);font-weight:600}
+h2{font-size:clamp(30px,4.4vw,40px);line-height:1.15;letter-spacing:-.018em;font-weight:700;margin:112px 0 16px;text-wrap:balance;scroll-margin-top:24px}
+h3{font-size:22px;margin:40px 0 8px;line-height:1.3;text-wrap:balance}
+p{margin:0 0 20px} .lead{font-size:23px;line-height:1.55}
+a{color:inherit;text-decoration-color:#B9BCC6;text-underline-offset:3px}
+mark{background:linear-gradient(transparent 58%,var(--hi) 58%);color:inherit;padding:0 .08em}
+.ca{color:var(--a);font-weight:600} .cb{color:var(--b);font-weight:600}
+.wide{width:min(980px,calc(100vw - 32px));margin:36px 0 36px 50%;transform:translateX(-50%)}
+.stage{background:#fff;border:1px solid var(--line);border-radius:20px;overflow:hidden;position:relative}
+.pad{padding:30px clamp(18px,4vw,44px)}
+button{font:600 17px/1 var(--f);border:0;border-radius:999px;padding:14px 22px;cursor:pointer;background:var(--ink);color:#fff}
+button.ghost{background:#F0F1F4;color:var(--ink)}
+button[aria-pressed=true]{background:var(--a-fill);color:#1A1204}
+button:focus-visible,summary:focus-visible{outline:3px solid var(--b);outline-offset:2px}
+.bar{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;padding:6px 20px 24px}
+.bar.left{justify-content:flex-start;padding:0 0 22px}
+.msg{font-size:20px;font-weight:600;text-align:center;line-height:1.4;padding:4px 24px 10px;min-height:4.4em;display:flex;flex-direction:column;justify-content:center}
+.msg small{display:block;font-weight:500;font-size:16px;color:var(--mute);margin-top:4px}
+.tip{display:flex;gap:10px;align-items:center;justify-content:center;background:var(--b-soft);color:#1D4FB8;font-weight:600;font-size:18px;padding:13px 20px;text-align:center;line-height:1.3}
+.tip span{font-size:22px;animation:bob 1.2s ease-in-out infinite} @keyframes bob{50%{transform:translate(8px,-4px)}}
+.cap{font-size:16px;line-height:1.5;color:var(--mute);margin-top:-14px}
+canvas{display:block}
+
+.stats{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--line);border-radius:20px;text-align:center;font-size:18px;line-height:1.35;color:var(--mute);overflow:hidden}
+.stats div{padding:22px 12px} .stats b{display:block;font-size:50px;line-height:1.1;color:var(--ink);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.stats .hi{background:var(--a-soft);color:var(--a);font-weight:600} .stats .hi b{color:var(--a)}
+
+/* the notebook: three kinds of line, seven days back, then today's question */
+.scroll{overflow-x:auto;padding:10px 8px;margin:-10px -8px}
+.nb{display:grid;grid-template-columns:168px repeat(7,minmax(62px,1fr)) 22px minmax(178px,1.5fr);gap:8px 8px;align-items:center;min-width:860px}
+.nb .hd{text-align:center;font-weight:600;font-size:16px;line-height:1.2} .nb .hd small{display:block;font-weight:500;font-size:13px;color:var(--mute)}
+.nb .rw{font-weight:600;font-size:17px;line-height:1.2;display:flex;gap:8px;align-items:center} .nb .rw small{display:block;font-weight:500;font-size:13px;color:var(--mute)}
+.nb .c{font:600 18px/1 var(--f);font-variant-numeric:tabular-nums;background:var(--panel);color:var(--ink);border:2px solid transparent;border-radius:12px;padding:0;height:52px;display:flex;align-items:center;justify-content:center;position:relative;transition:opacity .25s,background .25s,border-color .25s}
+.nb button.c{cursor:pointer;width:100%} .nb button.c:hover{border-color:#B9BCC6}
+.nb .c.off{opacity:.22}
+.nb .c.keep{background:var(--a-soft);border-color:var(--a-dot)}
+.nb .c.up{background:#fff;border-color:var(--ink);border-style:dashed}
+.nb .c i{position:absolute;top:-9px;font:700 12px/1 var(--f);font-style:normal;color:#fff;border-radius:999px;padding:3px 6px}
+.nb .c i.ta{left:-6px;background:var(--a-dot)} .nb .c i.tb{right:-6px;background:var(--b)}
+.nb .c u{position:absolute;bottom:-9px;right:-6px;font:700 12px/1 var(--f);text-decoration:none;background:var(--ink);color:#fff;border-radius:999px;padding:3px 6px}
+.nb .sep{grid-column:9;grid-row:1/5;align-self:stretch;border-left:2px dashed #C9CCD5;justify-self:center}
+.nb .ask{grid-column:10;grid-row:2/5;align-self:stretch;display:flex;flex-direction:column;justify-content:center;gap:10px}
+.nb .ask p{margin:0;font-size:17px;font-weight:600;line-height:1.3}
+.ans{display:flex;align-items:baseline;justify-content:space-between;gap:10px;border:2px solid currentColor;border-radius:14px;padding:9px 14px;font-weight:600;font-size:16px;background:#fff}
+.ans b{font-size:26px;font-variant-numeric:tabular-nums;letter-spacing:-.01em} .ans small{font-size:14px;font-weight:600}
+.ans.A{color:var(--a)} .ans.B{color:var(--b)} .ans.stuck b{color:var(--mute)}
+
+/* discovery grid */
+.dg{display:grid;grid-template-columns:150px repeat(7,minmax(80px,1fr));gap:8px;align-items:center;min-width:800px}
+.dg .hd{text-align:center;font-weight:600;font-size:15px;line-height:1.2} .dg .hd small{display:block;font-weight:500;font-size:13px;color:var(--mute)}
+.dg .rw{font-weight:600;font-size:17px;line-height:1.2}
+.dg button{padding:0;border-radius:12px;background:#fff;border:2px solid var(--line);height:74px;position:relative;overflow:hidden;transition:opacity .3s,border-color .3s,background .3s}
+.dg button canvas{width:100%;height:100%}
+.dg button.cand{background:var(--a-soft);border-color:#F1C98A}
+.dg button.out{opacity:.3} .dg button.out.sel{opacity:.6}
+.dg button.kept{background:var(--a-soft);border-color:var(--a-dot);border-width:3px}
+.dg.B button.cand{background:var(--b-soft);border-color:#B5C9F4} .dg.B button.kept{background:var(--b-soft);border-color:var(--b)}
+.dg button.sel{outline:3px solid var(--ink);outline-offset:2px}
+.steps{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 20px} .steps button{font-size:16px;padding:13px 17px}
+.steps .gap{flex:1}
+.look{display:grid;grid-template-columns:minmax(0,430px) 1fr;gap:clamp(20px,4vw,44px);align-items:center;margin-top:26px;border-top:1px solid var(--line);padding-top:26px}
+.look canvas{width:100%;height:290px}
+.look h4{margin:0 0 8px;font-size:22px;line-height:1.25} .look p{font-size:18px;line-height:1.5;margin:0 0 16px}
+.plot{position:relative} .tt{position:absolute;pointer-events:none;background:var(--ink);color:#fff;font-size:14px;line-height:1.35;font-weight:500;border-radius:8px;padding:6px 9px;white-space:nowrap;transform:translate(-50%,-120%)}
+
+.vs{display:grid;grid-template-columns:1fr 1fr;gap:16px} .vs>div{border:1.5px solid var(--line);border-radius:16px;padding:22px 24px} .vs h4{margin:0 0 8px;font-size:21px} .vs p{margin:0;font-size:18px;line-height:1.5}
+.vs .hi{border-color:var(--ink)}
+.habit{background:var(--panel);border-radius:14px;padding:16px 20px;font-size:17px;line-height:1.45;margin-top:18px} .habit b{display:block} .habit code{font:600 15px/1.5 ui-monospace,Menlo,Consolas,monospace}
+.habits{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+
+.f{display:block;text-align:center;font:italic 24px/1.5 var(--serif);margin:22px 0;overflow-x:auto} .f sub{font-size:.68em;line-height:0}
+.tw{overflow-x:auto;margin:22px 0} table{border-collapse:collapse;width:100%;font-size:17px;line-height:1.4}
+th{font-weight:600;text-align:left;border-bottom:2px solid var(--ink)} td{border-bottom:1px solid var(--line)} th,td{padding:9px 14px 9px 0}
+.n{text-align:right;font-variant-numeric:tabular-nums} tr.us td{background:var(--a-soft)} tr.us td:first-child{padding-left:10px}
+details.more{border:1px solid var(--line);border-radius:14px;padding:0 22px;margin:26px 0;font-size:18px;line-height:1.6}
+details.more summary{padding:15px 0;font-size:17px;cursor:pointer;font-weight:600} details.more[open]{padding-bottom:8px} details.more p,details.more ol{margin:0 0 16px} li{margin-bottom:8px}
+pre{font:500 15px/1.5 ui-monospace,Menlo,Consolas,monospace;background:var(--panel);border-radius:14px;padding:18px 20px;overflow-x:auto;margin:0 0 80px}
+@media(max-width:640px){body{font-size:18px}.lead{font-size:20px}h2{margin-top:84px}.stats,.vs,.habits,.look{grid-template-columns:1fr}.stats b{font-size:40px}.stage{border-radius:14px}.msg{font-size:18px}button{padding:13px 18px;font-size:16px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+/* ripening strip */
+.strip{display:grid;grid-template-columns:repeat(13,minmax(54px,1fr));gap:6px;min-width:830px}
+.strip .d{border-radius:12px;padding:8px 2px 10px;text-align:center;border:2px solid transparent;display:flex;flex-direction:column;gap:6px;align-items:center;transition:opacity .3s,background .3s,border-color .3s}
+.strip .d b{font-size:15px;line-height:1.1} .strip .d small{font-size:12px;color:var(--mute);display:block;font-weight:500}
+.strip .d.now{border-color:var(--ink)} .strip .d.src{background:var(--a-soft);border-color:var(--a-dot)} .strip .d.later{opacity:.18}
+.crates{display:grid;grid-template-columns:repeat(3,14px);gap:3px;justify-content:center;align-content:end;height:50px}
+.crates i{width:14px;height:14px;border-radius:4px;transition:background .3s,border-color .3s;border:1.5px solid transparent}
+.age1{background:#5FA648}.age2{background:#A8C043}.age3{background:#E6CC3A}
+.age4{background:radial-gradient(circle at 30% 35%,#6B3F00 1.6px,transparent 2px),radial-gradient(circle at 70% 65%,#6B3F00 1.6px,transparent 2px),#E9A23B}
+.age5{background:transparent;border-color:#C9CCD5!important}
+.loaf{font-weight:700;font-size:15px;font-variant-numeric:tabular-nums;height:24px} .d.now .loaf{font-size:19px}
+.key{display:flex;gap:18px;flex-wrap:wrap;justify-content:center;font-size:14px;color:var(--mute);padding:16px 0 0} .key span{display:flex;gap:6px;align-items:center} .key i{width:14px;height:14px;border-radius:4px;border:1.5px solid transparent;display:inline-block}
+/* yes and no cells, bar plots */
+.nb .c.no{color:#9A9DA8;font-weight:500}
+.nb .past{font-size:15px;font-weight:600;text-align:center} .nb .past.no{color:#9A9DA8;font-weight:500}
+.dg button .bars{position:absolute;inset:9px 22%;display:flex;gap:12%;align-items:flex-end}
+.dg button .bars i{flex:1;background:#8A8F9C;border-radius:3px 3px 0 0;min-height:2px;transition:height .5s,background .3s}
+.dg button.cand .bars i{background:#3A3D47} .dg button.kept .bars i{background:var(--a-dot)} .dg.B button.kept .bars i{background:var(--b)}
+.grp{margin:0 0 14px} .grp small{display:block;font-size:14px;line-height:1.3;color:var(--mute);margin-bottom:5px}
+.hb{display:grid;grid-template-columns:104px 1fr 44px;gap:8px;align-items:center;font-size:14px;margin-bottom:4px;font-variant-numeric:tabular-nums}
+.hb .t{height:16px;background:#ECEDF1;border-radius:4px;overflow:hidden;display:block} .hb .t i{display:block;height:100%;background:var(--ink);border-radius:4px;transition:width .45s}
+.look.tv{align-items:start}
+.nb .past.A{color:var(--a)} .nb .past.B{color:var(--b)}
+.hb{grid-template-columns:84px 1fr 60px}
+.hb.none{color:#9A9DA8}
+#lookL{min-height:150px}
+</style>
+</head>
+<body>
+<main>
+<h1>Causal Memory</h1>
+<p class="sub">What can an agent forget?</p>
+<p class="by"><b>Mian Wu</b><span>·</span><b>Yujia Zheng</b><span>·</span>7 min read<span>·</span>Paper on arXiv soon</p>
+
+<p class="lead">An AI agent that works for months writes everything down. Soon its history is too long to reread before every decision, so a memory system has to choose what to hand back. Today’s systems hand back records that are recent or that look similar to the request.</p>
+<p class="lead"><b>Causal Memory hands back the records the agent’s decisions <mark>actually depend on</mark>.</b> It finds them by running causal discovery on the agent’s own decision log. The agent then decides from a few hundred tokens of history, and each decision can be traced to the sources behind it.</p>
+
+<div class="wide stats"><div><b>34,617</b>tokens of history per decision when the agent rereads everything</div><div class="hi"><b>303</b>tokens with causal memory</div><div><b>369 of 384</b>decisions come out the same</div></div>
+
+
+<h2>Same question, different answer</h2>
+<p>A café has an AI agent in its kitchen. Every morning it gets the same question. <b>How many loaves of banana bread should we bake today?</b></p>
+<p>The question never changes and the answer does. So whatever decides the answer has to come from earlier days.</p>
+<p>Here is what does. Bananas arrive green, and they are ripe enough for bread four days later. <mark><b>Today’s loaves come from the crates that arrived four days ago.</b></mark></p>
+<div class="wide stage"><div class="tip" id="rTip"><span>👆</span> Press play and follow one delivery through the week</div><div class="pad"><div class="scroll"><div class="strip" id="strip"></div></div><div class="key"><span><i class="age1"></i>1 day old</span><span><i class="age2"></i>2 days</span><span><i class="age3"></i>3 days</span><span><i class="age4"></i>4 days, ripe</span><span><i class="age5"></i>used</span></div><div class="msg" id="rMsg" aria-live="polite" style="padding-top:18px"></div><div class="bar" style="padding-bottom:0"><button id="rPrev" class="ghost">Day before</button><button id="rPlay">Play</button><button id="rNext" class="ghost">Next day</button></div></div></div>
+<p class="cap">Each small square is one crate of bananas. Three loaves come out of every ripe crate.</p>
+<p>Nobody wrote “four days” anywhere. The agent can’t see the fruit. It has a delivery log that grows by two lines a day, one for bananas and one for flour, and a habit in its private instructions that we can’t read.</p>
+<p><b>Which lines of the log does it need this morning?</b></p>
+
+<h2>Why searching the log does not help</h2>
+<p>The usual way to give an agent a memory is to search its history for lines that fit the request. Here the request is the same every morning, and every banana line reads the same. Nothing in the words says whether a delivery is still green or already baked. <b>What matters is when it happened.</b></p>
+<p>So try two answers that do look at time and at the agent’s past decisions.</p>
+<div class="wide stage pad"><div class="bar left"><button id="e1" class="ghost" aria-pressed="false">Keep the newest lines</button><button id="e2" class="ghost" aria-pressed="false">Keep what moves with its decisions</button></div><div class="scroll"><div class="nb" id="nb2"></div></div><div class="msg" id="eMsg" aria-live="polite" style="padding-top:22px;padding-bottom:0"></div></div>
+<p>The newest lines are useless, because yesterday’s bananas are still green. The second answer brings the decision back, yet it keeps a pile of lines the agent never reads. Flour comes on the same truck as the bananas, so flour from four days ago also rises and falls with the loaves. <b>Moving together is not the same as causing.</b></p>
+
+<h2>Causal discovery, step by step</h2>
+<p><b>Causal discovery</b> is a family of methods that work out what causes what from records alone. Here is the idea in three steps.</p>
+<h3>Step 1. Turn twelve weeks into many examples</h3>
+<p>The agent uses the same habit every morning, so each past morning is one more example of it. Line the mornings up and describe every log line by how far back it was written, such as <i>bananas, 4 days before</i>. That gives 12 kinds of line and 78 mornings to study.</p>
+<h3>Step 2. Find what moves with the decision</h3>
+<p>For each kind of line, plot what it said against how many loaves the agent baked. A tilted cloud means the two moved together. This is correlation, and several lines pass.</p>
+<h3>Step 3. Hold the others fixed</h3>
+<p>Take <i>flour, 4 days before</i>. It moves with the loaves. Now compare only mornings that had the same number of banana crates four days before. <b>If more flour still goes with more loaves, flour matters by itself. If the tilt is gone, flour was only an echo of the bananas.</b></p>
+<p>Do this for every line that passed step 2. Drop the one with the least left to say, and repeat until every line still standing keeps its tilt while all the others are held fixed.</p>
+<div class="wide stage"><div class="tip" id="dTip"><span>👆</span> Press the steps in order, then tap any plot to look closer</div><div class="pad">
+<div class="steps"><button data-step="1" aria-pressed="true">1 Line up the mornings</button><button data-step="2" class="ghost" aria-pressed="false">2 What moves together</button><button data-step="3" class="ghost" aria-pressed="false">3 Hold the others fixed</button></div>
+<div class="scroll"><div class="dg" id="dg"></div></div>
+<div class="msg" id="dMsg" aria-live="polite" style="padding-top:20px;min-height:3.6em"></div>
+<div class="look"><div class="plot"><canvas id="big" aria-label="Enlarged plot of the selected line against the agent's decision"></canvas><div class="tt" id="bigT" hidden></div></div><div><h4 id="lkT"></h4><p id="lkP" aria-live="polite"></p><div class="bar left" style="padding:0"><button id="lk0" aria-pressed="true">As logged</button><button id="lk1" class="ghost" aria-pressed="false">Others held fixed</button></div></div></div>
+</div></div>
+<p class="cap">The kitchen is simulated, and the three steps run live in your browser on its log. Each dot is one of 78 past mornings.</p>
+<p>One line survives. It is <i>bananas, 4 days before</i>, the <b>direct cause</b> of the decision. <mark><b>That one line is the agent’s causal memory.</b></mark> It names a position in time, so it applies to any morning. Tomorrow it points to the crates that are three days old today.</p>
+<details class="more"><summary>In detail</summary>
+<p><b>What runs above.</b> Step 2 keeps a line when its correlation with the decision passes a significance test. Step 3 tests each remaining line with a partial correlation given all the others, drops the weakest, and repeats until every line left is significant.</p>
+<p><b>What the paper uses.</b> Two causal discovery methods for time series, <a href="https://arxiv.org/abs/2003.03685">PCMCI+</a> and <a href="https://arxiv.org/abs/2606.23880">GRACE</a>.</p>
+<p>PCMCI+ first prunes each variable’s candidates with conditional independence tests that hold larger and larger sets of other candidates fixed. It then retests every surviving link while holding fixed the selected past of both ends, which keeps false links rare when records are strongly tied to their own past.</p>
+<p>GRACE works in two stages. A fast conditional independence method first proposes a generous set of candidate links. Then one model is trained to predict every variable from its candidates, and each candidate link passes through its own gate. Every open gate costs a penalty, so a gate stays open only when its link improves the prediction. The trained gates settle near 0 or 1, and the links with open gates are the result.</p>
+<p><b>The claim.</b> Write <i>Y<sub>t</sub></i> for today’s decision, <i>X<sub>t</sub></i> for today’s request, <b>H</b><sub>&lt;t</sub> for the whole history and <i>M<sub>t</sub></i> for the linked records.</p>
+<span class="f">Y<sub>t</sub> ⊥ H<sub>&lt;t</sub> ∖ M<sub>t</sub> &nbsp;|&nbsp; X<sub>t</sub>, M<sub>t</sub></span>
+<p>Once the request and the linked records are known, the rest of the history says nothing more about the decision. Under the standard assumptions of causal discovery the direct causes are the smallest memory with this property, and every memory that works must contain them.</p></details>
+
+<h2>Check it by changing a line</h2>
+<p>The past can’t be rerun, but the agent can. Change one line in the log, ask the question again, and see whether the answer moves.</p>
+<p>A second agent runs the juice bar. It reads the same delivery log and decides how many smoothies to blend. Its private habit is different, and the same three steps find its memory too.</p>
+<div class="wide stage"><div class="tip" id="cTip"><span>👆</span> Tap any line to raise it, and watch the two answers</div><div class="pad"><div class="scroll"><div class="nb" id="nb3"></div></div><div class="msg" id="cMsg" aria-live="polite" style="padding-top:22px"></div><div class="bar" style="padding-bottom:0"><button id="cOpen">Open the private instructions</button><button id="cReset" class="ghost">Reset the log</button></div><div class="habits" id="cHab" hidden></div></div></div>
+<p class="cap">The tags mark the line causal discovery kept for <span class="ca">Agent A</span> and for <span class="cb">Agent B</span>.</p>
+<p><b>Same log, two different memories.</b> The bread agent needs the bananas from four days ago. The smoothie agent needs the ones from two days ago. Neither reads the flour, and the private instructions confirm it.</p>
+
+<h2>What causal memory is for</h2>
+<div class="wide vs"><div class="hi"><h4>Remembering less</h4><p>Each morning the agent gets only the linked line. That is 1 line out of 168, and its answer stays the same.</p></div><div class="hi"><h4>Tracing a decision</h4><p>The links say what a decision relied on. If Monday’s bananas turn out to be bad, the log alone says which day’s bread to pull.</p></div></div>
+
+<h2>The real test</h2>
+<p>The kitchen is a warm-up. In the paper the agent is a language model that prices supplier orders, and the log is a ledger of quotes. Its rules mix several earlier days where the kitchen’s rule uses one.</p>
+<div class="tw"><table><thead><tr><th>In the kitchen</th><th>In the experiment</th></tr></thead><tbody>
+<tr><td>“How many loaves today?”</td><td>An order to price, which names no earlier day</td></tr>
+<tr><td>Banana deliveries</td><td>Approved supplier quotes</td></tr>
+<tr><td>Flour on the same truck</td><td>Draft quotes, which move with the approved ones and are not cleared for pricing</td></tr>
+<tr><td>Four days of ripening</td><td>A rule in the agent’s prompt, such as 70% of the approved quote from five days earlier plus 30% of the one from three days earlier</td></tr>
+<tr><td>The bread agent and the smoothie agent</td><td>Agent A and Agent B, which read the same ledger with different rules</td></tr>
+</tbody></table></div>
+<p>Eight ledgers were each given to two agents. Agent A’s rule uses approved quotes only. Agent B’s rule also uses a draft. Each of the 16 agents ran for 88 days. Causal discovery read the first 64 days of every log, and all methods were then tested on the same 384 decisions from the last 24 days.</p>
+<p>For the rule in the table, correlation tied the price to 30 past records. PCMCI+ and GRACE each kept 2, and they are the two in the rule.</p>
+
+<h3>Does the agent decide the same with less history?</h3>
+<p>Each memory method chose what history the agent could read, and the agent decided again. <mark><b>With about 300 tokens of causal memory, 369 of 384 decisions come out the same as with the full 34,617.</b></mark></p>
+<div class="tw"><table><thead><tr><th>Memory method</th><th class="n">History tokens<br>per decision</th><th class="n">Decisions unchanged<br>of 384</th></tr></thead><tbody>
+<tr><td>Full history</td><td class="n">34,617</td><td class="n">384</td></tr>
+<tr><td>Recency</td><td class="n">32,266</td><td class="n">377</td></tr>
+<tr><td>BM25</td><td class="n">32,265</td><td class="n">380</td></tr>
+<tr><td>Dense retrieval</td><td class="n">32,265</td><td class="n">360</td></tr>
+<tr><td>Mem0</td><td class="n">32,115</td><td class="n">316</td></tr>
+<tr><td>A-Mem</td><td class="n">32,755</td><td class="n">340</td></tr>
+<tr><td>AMA-Agent</td><td class="n">12,421</td><td class="n">235</td></tr>
+<tr class="us"><td><b>Causal memory, PCMCI+</b></td><td class="n"><b>268</b></td><td class="n"><b>358</b></td></tr>
+<tr class="us"><td><b>Causal memory, GRACE</b></td><td class="n"><b>303</b></td><td class="n"><b>369</b></td></tr>
+</tbody></table></div>
+<p class="cap">A decision is unchanged when all three unit prices and all three order totals match the full-history decision. Held to 1,024 tokens, none of the other methods keeps more than 4 decisions unchanged.</p>
+
+<h3>Did it pick the sources that mattered?</h3>
+<p>This is the same check as changing a line, run at scale. For each decision we raised one source at a time by 1.37 and asked the agent again. <b>Every source that PCMCI+ and GRACE selected changed a price.</b></p>
+<div class="tw"><table><thead><tr><th>Attribution method</th><th class="n">Selected sources that<br>changed a price</th><th class="n">Price-changing sources<br>it found</th></tr></thead><tbody>
+<tr><td>All sources</td><td class="n">53.7%</td><td class="n">100%</td></tr>
+<tr><td>Marginal association</td><td class="n">55.8%</td><td class="n">96.5%</td></tr>
+<tr><td>Sparse regression</td><td class="n">58.4%</td><td class="n">100%</td></tr>
+<tr class="us"><td><b>PCMCI+</b></td><td class="n"><b>100%</b></td><td class="n"><b>96.3%</b></td></tr>
+<tr class="us"><td><b>GRACE</b></td><td class="n"><b>100%</b></td><td class="n"><b>99.6%</b></td></tr>
+</tbody></table></div>
+<p class="cap">378 decisions with a valid replay for every source.</p>
+
+<h3>Which decisions used a draft?</h3>
+<p>Raising the draft quotes changed the price in 189 of those 378 decisions. A method flags a decision when a draft is among the sources it selected.</p>
+<div class="tw"><table><thead><tr><th>Method</th><th class="n">Caught, of 189<br>that used a draft</th><th class="n">False alarms, of 189<br>that did not</th></tr></thead><tbody>
+<tr><td>Marginal association</td><td class="n">164</td><td class="n">166</td></tr>
+<tr><td>Sparse regression</td><td class="n">189</td><td class="n">189</td></tr>
+<tr class="us"><td><b>PCMCI+</b></td><td class="n"><b>163</b></td><td class="n"><b>0</b></td></tr>
+<tr class="us"><td><b>GRACE</b></td><td class="n"><b>187</b></td><td class="n"><b>0</b></td></tr>
+</tbody></table></div>
+<details class="more"><summary>In detail: the setup</summary>
+<p><b>The ledger.</b> Seven sources, each with one record a day. They are a market index and an approved and a draft quote for each of three departments.</p>
+<p><b>The agent.</b> DeepSeek V4 Flash at temperature 0. Its prompt holds a fixed private rule for each department, a weighted sum of quotes from named sources at named numbers of days back. Each day it receives an order and returns three unit prices and three totals.</p>
+<p><b>The comparison.</b> Every method reads the same log and none reads the prompt. The replays use the same model, the same order and the same output format, and only the supplied history changes.</p></details>
+
+<h2>Citation</h2>
+<pre>@article{wu2026causalmemory,
+  title  = {Causal Memory for LLM Agents},
+  author = {Wu, Mian and Zheng, Yujia},
+  year   = {2026}
+}</pre>
+</main>
+
+<script>
+function makeRng(seed) {
+  let a = seed >>> 0, spare = null;
+  const u = () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  const n = () => { if (spare !== null) { const s = spare; spare = null; return s; } const r = Math.sqrt(-2 * Math.log(Math.max(u(), 1e-12))), th = 2 * Math.PI * u(); spare = r * Math.sin(th); return r * Math.cos(th); };
+  return { u, n };
+}
+const $ = id => document.getElementById(id);
+const calm = matchMedia("(prefers-reduced-motion: reduce)");
+const DAYNAME = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"], DAYFULL = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+const ago = l => l === 1 ? "yesterday" : l + " days ago";
+const before = l => l + (l === 1 ? " day before" : " days before");
+const press = (buttons, on) => buttons.forEach(b => { const p = on(b); b.setAttribute("aria-pressed", String(p)); b.classList.toggle("ghost", !p); });
+function fit(canvas) {   // size a canvas for the screen and return a 2D context in CSS pixels
+  const r = canvas.getBoundingClientRect(), dpr = Math.min(devicePixelRatio || 1, 2);
+  if (canvas.width !== Math.round(r.width * dpr) || canvas.height !== Math.round(r.height * dpr)) { canvas.width = Math.round(r.width * dpr); canvas.height = Math.round(r.height * dpr); }
+  const c = canvas.getContext("2d"); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, r.width, r.height);
+  return [c, r.width, r.height];
+}
+// The notebook: one row per kind of line, one column per earlier day, then today's question.
+// cfg: rows [{id,label,icon,note}], lags, day(l), today, ask, answers [{who,label,text,sub,stuck}],
+//      show(k) text, cell(k) -> {cls,tagA,tagB,badge}, extra [{label,values:[{text,cls}]}], click(k), tags [a,b]
+function notebook(root, cfg) {
+  const L = cfg.lags.length, at = (col, row) => ' style="grid-column:' + col + ';grid-row:' + row + '"', R = cfg.rows.length + (cfg.extra ? cfg.extra.length : 0);
+  const tags = cfg.tags || ["A", "B"];
+  root.style.gridTemplateColumns = "168px repeat(" + L + ",minmax(62px,1fr)) 22px minmax(190px," + (L > 5 ? 1.5 : 2.2) + "fr)";
+  let h = "";
+  cfg.lags.forEach((l, j) => { h += '<div class="hd"' + at(j + 2, 1) + '>' + cfg.day(l) + '<small>' + ago(l) + '</small></div>'; });
+  h += '<span class="sep" style="grid-column:' + (L + 2) + ';grid-row:1/' + (R + 2) + '"></span><div class="hd"' + at(L + 3, 1) + '>' + cfg.today + '<small>today</small></div>';
+  cfg.rows.forEach((row, i) => {
+    h += '<div class="rw"' + at(1, i + 2) + '><span aria-hidden="true">' + row.icon + '</span><span>' + row.label + '<small>' + row.note + '</small></span></div>';
+    cfg.lags.forEach((l, j) => {
+      const k = row.id + "@" + l, st = cfg.cell ? cfg.cell(k) : {}, text = cfg.show(k), pos = at(j + 2, i + 2);
+      const inner = text + (st.tagA ? '<i class="ta">' + tags[0] + '</i>' : '') + (st.tagB ? '<i class="tb">' + tags[1] + '</i>' : '') + (st.badge ? '<u>' + st.badge + '</u>' : '');
+      const label = row.label + " " + ago(l) + ", " + text;
+      h += cfg.click ? '<button' + pos + ' class="c ' + (st.cls || "") + '" data-k="' + k + '" aria-pressed="' + Boolean(st.badge) + '" aria-label="' + label + '">' + inner + '</button>'
+        : '<div' + pos + ' class="c ' + (st.cls || "") + '" aria-label="' + label + '">' + inner + '</div>';
+    });
+  });
+  (cfg.extra || []).forEach((row, i) => {
+    const r = cfg.rows.length + i + 2;
+    h += '<div class="rw"' + at(1, r) + '><span aria-hidden="true">' + row.icon + '</span><span>' + row.label + '</span></div>';
+    row.values.forEach((v, j) => { h += '<div class="past ' + (v.cls || "") + '"' + at(j + 2, r) + '>' + v.text + '</div>'; });
+  });
+  h += '<div class="ask" style="grid-column:' + (L + 3) + ';grid-row:2/' + (R + 2) + '"><p>' + cfg.ask + '</p>';
+  for (const a of cfg.answers) h += '<div class="ans ' + a.who + (a.stuck ? " stuck" : "") + '"><span>' + a.label + (a.sub ? '<br><small>' + a.sub + '</small>' : '') + '</span><b>' + a.text + '</b></div>';
+  root.innerHTML = h + '</div>';
+  if (cfg.click) root.querySelectorAll("button.c").forEach(b => { b.onclick = () => cfg.click(b.dataset.k); });
+}
+
+/* ---------- the kitchen, its two agents, and the discovery routine ---------- */
+const SOURCES = ["bananas", "flour"], LAGS = [6, 5, 4, 3, 2, 1], DAYS = 85, T = DAYS - 1;
+function makeWorld(seed) {
+  const g = makeRng(seed), rows = { bananas: [], flour: [] }, clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, Math.round(v)));
+  let s = 0;
+  for (let t = 0; t < DAYS; t++) {
+    s = 0.6 * s + g.n();                                   // big-order weeks carry over
+    rows.bananas.push(clamp(4 + 1.5 * s + 1.0 * g.n(), 0, 9));
+    rows.flour.push(clamp(6 + 1.9 * s + 1.2 * g.n(), 0, 13));
+  }
+  return rows;
+}
+const RULES = { A: [["bananas", 4, 3]], B: [["bananas", 2, 8]] };   // loaves per crate, smoothies per crate
+const key = (s, l) => s + "@" + l;
+function decide(rule, rows, t, bump) {
+  let sum = 0;
+  for (const [s, l, w] of rule) sum += w * (rows[s][t - l] + ((bump && bump[key(s, l)]) || 0));
+  return Math.round(sum);
+}
+function design(rows, rule) {
+  const cols = {}, y = [];
+  for (const s of SOURCES) for (const l of LAGS) cols[key(s, l)] = [];
+  for (let t = 6; t < T; t++) {
+    y.push(decide(rule, rows, t));
+    for (const s of SOURCES) for (const l of LAGS) cols[key(s, l)].push(rows[s][t - l]);
+  }
+  return { cols, y, n: y.length };
+}
+function resid(v, Z) {   // what is left of v after the best straight-line fit on the columns in Z
+  const n = v.length, k = Z.length + 1, A = Array.from({ length: k }, () => new Array(k).fill(0)), b = new Array(k).fill(0);
+  const row = i => [1, ...Z.map(z => z[i])];
+  for (let i = 0; i < n; i++) { const r = row(i); for (let p = 0; p < k; p++) { b[p] += r[p] * v[i]; for (let q = 0; q < k; q++) A[p][q] += r[p] * r[q]; } }
+  for (let p = 0; p < k; p++) {
+    let piv = p; for (let q = p + 1; q < k; q++) if (Math.abs(A[q][p]) > Math.abs(A[piv][p])) piv = q;
+    [A[p], A[piv]] = [A[piv], A[p]]; [b[p], b[piv]] = [b[piv], b[p]];
+    const d = A[p][p] || 1e-12;
+    for (let q = p + 1; q < k; q++) { const f = A[q][p] / d; for (let s = p; s < k; s++) A[q][s] -= f * A[p][s]; b[q] -= f * b[p]; }
+  }
+  const w = new Array(k).fill(0);
+  for (let p = k - 1; p >= 0; p--) { let s = b[p]; for (let q = p + 1; q < k; q++) s -= A[p][q] * w[q]; w[p] = s / (A[p][p] || 1e-12); }
+  return v.map((x, i) => x - row(i).reduce((acc, r, p) => acc + r * w[p], 0));
+}
+function corr(a, b) {
+  let sab = 0, saa = 0, sbb = 0;
+  for (let i = 0; i < a.length; i++) { sab += a[i] * b[i]; saa += a[i] * a[i]; sbb += b[i] * b[i]; }
+  return saa > 1e-6 && sbb > 1e-6 ? sab / Math.sqrt(saa * sbb) : 0;
+}
+function test(x, y, Z, n) {
+  const r = Math.max(-0.999999, Math.min(0.999999, corr(resid(x, Z), resid(y, Z)))), df = n - Z.length - 2;
+  return { r, t: Math.abs(r) * Math.sqrt(df / (1 - r * r)) };
+}
+const T_MOVES = 2.0, T_STAYS = 3.5;   // about p < .05 to move together, p < .001 to stay
+function discover(d) {
+  const all = Object.keys(d.cols);
+  const raw = Object.fromEntries(all.map(k => [k, test(d.cols[k], d.y, [], d.n)]));
+  const moves = all.filter(k => raw[k].t > T_MOVES);
+  let left = moves.slice();
+  const dropped = [];
+  while (left.length) {
+    const scored = left.map(k => [k, test(d.cols[k], d.y, left.filter(o => o !== k).map(o => d.cols[o]), d.n).t]);
+    const worst = scored.reduce((m, s) => s[1] < m[1] ? s : m);
+    if (worst[1] > T_STAYS) break;
+    dropped.push(worst[0]);
+    left = left.filter(k => k !== worst[0]);
+  }
+  return { raw, moves, dropped, kept: left };
+}
+
+/* ---------- shared setup ---------- */
+const ROWS = makeWorld(9);
+const LABEL = { bananas: "Bananas", flour: "Flour" }, ICON = { bananas: "🍌", flour: "🌾" }, NOTE = { bananas: "crates delivered", flour: "bags delivered" };
+const dayIx = t => (t + 4) % 7;                             // today is a Friday
+const nameOf = k => { const [s, l] = k.split("@"); return LABEL[s] + ", " + before(+l); };
+const plain = k => { const [s, l] = k.split("@"); return LABEL[s].toLowerCase() + " " + before(+l); };
+const NB = { rows: SOURCES.map(s => ({ id: s, label: LABEL[s], icon: ICON[s], note: NOTE[s] })), lags: LAGS, day: l => DAYNAME[dayIx(T - l)], today: DAYNAME[dayIx(T)] };
+const MODEL = {};
+for (const g of ["A", "B"]) {
+  const d = design(ROWS, RULES[g]), r = discover(d);
+  const mean = v => v.reduce((s, x) => s + x, 0) / v.length;
+  const my = mean(d.y), yc = d.y.map(v => v - my), pts = {}, ext = { y: Math.max(...yc.map(Math.abs)) };
+  for (const s of SOURCES) { ext[s] = 0; for (const l of LAGS) { const x = d.cols[key(s, l)], mx = mean(x); ext[s] = Math.max(ext[s], ...x.map(v => Math.abs(v - mx))); } }
+  let seed = 1; const jit = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647 - .5; };   // spread dots that share a whole number
+  for (const s of SOURCES) for (const l of LAGS) {
+    const k = key(s, l), x = d.cols[k], mx = mean(x), Z = r.kept.filter(o => o !== k).map(o => d.cols[o]);
+    const rx = resid(x, Z), ry = resid(d.y, Z);
+    pts[k] = x.map((v, i) => { const j = jit() * .5 / ext[s]; return { x0: (v - mx) / ext[s] + j, y0: yc[i] / ext.y, x1: rx[i] / ext[s] + j, y1: ry[i] / ext.y, v, y: d.y[i] }; });
+  }
+  MODEL[g] = { d, r, pts, today: decide(RULES[g], ROWS, T) };
+}
+
+/* ---------- the ripening strip ---------- */
+(() => {
+  const FIRST = T - 12, S = { p: T }; let timer = 0;
+  function render() {
+    let h = "";
+    for (let d = FIRST; d <= T; d++) {
+      const age = S.p - d, cls = d > S.p ? "later" : age === 0 ? "now" : age === 4 ? "src" : "";
+      let body = "";
+      if (age === 0) body = '<div class="crates"></div><div class="loaf">🍞 ' + 3 * ROWS.bananas[d - 4] + '</div>';
+      else {
+        let c = ""; if (age > 0) for (let i = 0; i < ROWS.bananas[d]; i++) c += '<i class="age' + Math.min(5, age) + '"></i>';
+        body = '<div class="crates">' + c + '</div><div class="loaf" style="font-weight:500;color:var(--mute)">' + (d <= S.p ? "🍞 " + 3 * ROWS.bananas[d - 4] : "") + '</div>';
+      }
+      h += '<div class="d ' + cls + '"><b>' + DAYNAME[dayIx(d)] + '<small>' + (age === 0 ? "today" : age > 0 ? ago(age) : "&nbsp;") + '</small></b>' + body + '</div>';
+    }
+    $("strip").innerHTML = h;
+    const box = $("strip").parentElement, now = $("strip").querySelector(".now");   // keep today in view on narrow screens
+    if (box.scrollWidth > box.clientWidth) box.scrollLeft = now.offsetLeft + now.offsetWidth + 16 - box.clientWidth;
+    const crates = ROWS.bananas[S.p - 4], src = DAYFULL[dayIx(S.p - 4)];
+    $("rMsg").innerHTML = DAYFULL[dayIx(S.p)] + ". " + 3 * crates + " loaves, from the " + crates + " crates that came on " + src + ".<small>Yesterday’s " + ROWS.bananas[S.p - 1] + " crates are still green.</small>";
+    $("rPrev").disabled = S.p <= FIRST + 5; $("rNext").disabled = S.p >= T;
+    $("rPlay").textContent = timer ? "Pause" : "Play";
+  }
+  const stop = () => { clearInterval(timer); timer = 0; };
+  $("rPrev").onclick = () => { stop(); S.p = Math.max(FIRST + 5, S.p - 1); render(); };
+  $("rNext").onclick = () => { stop(); S.p = Math.min(T, S.p + 1); render(); };
+  $("rPlay").onclick = () => {
+    $("rTip").hidden = true;
+    if (timer) { stop(); render(); return; }
+    S.p = FIRST + 5;
+    timer = setInterval(() => { if (S.p >= T) { stop(); } else S.p++; render(); }, calm.matches ? 60 : 1100);
+    render();
+  };
+  render();
+})();
+
+/* ---------- two easy answers ---------- */
+(() => {
+  let mode = null;
+  const newest = new Set(SOURCES.flatMap(s => [key(s, 1), key(s, 2)])), moving = new Set(MODEL.A.r.moves), total = SOURCES.length * LAGS.length;
+  function render() {
+    const kept = mode === "new" ? newest : mode === "corr" ? moving : null;
+    const can = !kept || RULES.A.every(([s, l]) => kept.has(key(s, l)));
+    notebook($("nb2"), Object.assign({}, NB, {
+      show: k => ROWS[k.split("@")[0]][T - k.split("@")[1]], cell: k => kept ? { cls: kept.has(k) ? "keep" : "off" } : {},
+      ask: "How many loaves of banana bread today?", answers: [{ who: "A", label: "The agent", text: can ? MODEL.A.today : "?", stuck: !can }],
+    }));
+    press([$("e1"), $("e2")], b => (b.id === "e1" ? "new" : "corr") === mode);
+    $("eMsg").innerHTML = !kept ? "The agent reads all " + total + " lines of the last six days.<small>Pick a way to cut them down.</small>"
+      : mode === "new" ? kept.size + " of " + total + " lines kept. The agent can’t answer.<small>The newest lines are the last two days.</small>"
+      : kept.size + " of " + total + " lines kept. The agent answers " + MODEL.A.today + " again.<small>Does it really need all " + kept.size + "?</small>";
+  }
+  $("e1").onclick = () => { mode = mode === "new" ? null : "new"; render(); };
+  $("e2").onclick = () => { mode = mode === "corr" ? null : "corr"; render(); };
+  render();
+})();
+
+/* ---------- causal discovery, step by step ---------- */
+(() => {
+  const S = { step: 1, sel: "flour@4", held: false, out: new Set(), done: false }, M = MODEL.A;
+  const grid = $("dg"), cells = {}, timers = [];
+  grid.style.gridTemplateColumns = "150px repeat(" + LAGS.length + ",minmax(86px,1fr))";
+  let h = '<span></span>';
+  LAGS.forEach(l => { h += '<div class="hd">' + before(l).replace(" before", "") + '<small>before</small></div>'; });
+  SOURCES.forEach(s => { h += '<div class="rw">' + ICON[s] + " " + LABEL[s] + '</div>'; LAGS.forEach(l => { h += '<button data-k="' + key(s, l) + '"><canvas></canvas></button>'; }); });
+  grid.innerHTML = h;
+  grid.querySelectorAll("button").forEach(b => { cells[b.dataset.k] = { b, canvas: b.firstChild, s: 0, to: 0 }; b.onclick = () => { S.sel = b.dataset.k; S.held = S.step === 3; paint(); }; });
+  const big = { canvas: $("big"), s: 0, to: 0 };
+  const state = k => {
+    const r = M.r;
+    if (S.step === 1) return "plain";
+    if (!r.moves.includes(k)) return "out";
+    if (S.step === 2) return "cand";
+    if (S.out.has(k)) return "out";
+    return S.done && r.kept.includes(k) ? "kept" : "cand";
+  };
+  function scatter(canvas, pts, s, st, large) {
+    const [c, w, h] = fit(canvas), pad = large ? 26 : 8, e = s * s * (3 - 2 * s);
+    const X = v => pad + (v + 1.08) / 2.16 * (w - 2 * pad), Y = v => h - pad - (v + 1.08) / 2.16 * (h - 2 * pad);
+    c.strokeStyle = large ? "#DADCE3" : "rgba(20,21,26,.10)"; c.lineWidth = 1;
+    c.beginPath(); c.moveTo(X(-1.08), Y(0)); c.lineTo(X(1.08), Y(0)); c.stroke();
+    if (large) { c.beginPath(); c.moveTo(X(0), Y(-1.08)); c.lineTo(X(0), Y(1.08)); c.stroke(); }
+    c.fillStyle = st === "plain" || st === "out" ? "#7A7F8C" : st === "kept" ? "#C77700" : "#3A3D47";
+    const r = large ? 4.5 : 1.9;
+    for (const p of pts) { c.beginPath(); c.arc(X(p.x0 + (p.x1 - p.x0) * e), Y(p.y0 + (p.y1 - p.y0) * e), r, 0, 7); c.fill(); }
+    if (large) {
+      c.fillStyle = "#666A76"; c.font = "600 14px " + getComputedStyle(document.body).fontFamily; c.textAlign = "center"; c.textBaseline = "alphabetic";
+      c.fillText(s > .5 ? "what is left of this line" : "what this line said", w / 2, h - 5);
+      c.save(); c.translate(13, h / 2); c.rotate(-Math.PI / 2); c.fillText(s > .5 ? "what is left of the decision" : "loaves the agent baked", 0, 0); c.restore();
+      big.geom = { X, Y };
+    }
+  }
+  let raf = 0;
+  function tick() {
+    raf = 0; let moving = false;
+    for (const k in cells) {
+      const cell = cells[k];
+      if (cell.s !== cell.to || cell.dirty) {
+        cell.s = calm.matches || Math.abs(cell.to - cell.s) < .01 ? cell.to : cell.s + (cell.to - cell.s) * .16;
+        cell.dirty = false; scatter(cell.canvas, M.pts[k], cell.s, state(k), false);
+        if (cell.s !== cell.to) moving = true;
+      }
+    }
+    if (big.s !== big.to || big.dirty) {
+      big.s = calm.matches || Math.abs(big.to - big.s) < .01 ? big.to : big.s + (big.to - big.s) * .14;
+      big.dirty = false; scatter(big.canvas, M.pts[S.sel], big.s, M.r.kept.includes(S.sel) && (S.held || state(S.sel) === "kept") ? "kept" : "cand", true);
+      if (big.s !== big.to) moving = true;
+    }
+    if (moving) raf = requestAnimationFrame(tick);
+  }
+  function paint() {
+    const r = M.r, total = Object.keys(cells).length;
+    for (const k in cells) {
+      const st = state(k), cell = cells[k];
+      cell.b.className = (st === "plain" ? "" : st) + (k === S.sel ? " sel" : "");
+      cell.b.setAttribute("aria-label", nameOf(k) + (st === "kept" ? ", kept" : st === "out" ? ", dropped" : ""));
+      cell.to = S.step === 3 && (S.out.has(k) || (S.done && r.kept.includes(k))) ? 1 : 0;
+      cell.dirty = true;
+    }
+    press([...document.querySelectorAll("[data-step]")], b => +b.dataset.step === S.step);
+    const left = r.moves.length - S.out.size;
+    $("dMsg").innerHTML = S.step === 1 ? M.d.n + " past mornings, " + total + " kinds of line.<small>Across is what the line said. Up is how many loaves the agent baked.</small>"
+      : S.step === 2 ? r.moves.length + " of " + total + " lines move with the agent’s decision.<small>The faded ones show no tilt.</small>"
+      : S.done ? r.kept.length + (r.kept.length === 1 ? " line left. It is" : " lines left. They are") + " the agent’s causal memory.<small>" + r.kept.map(plain).join(" and ").replace(/^./, c => c.toUpperCase()) + ".</small>"
+      : left + " lines left.<small>Dropping the line with the least to say once the others are held fixed.</small>";
+    const k = S.sel, raw = r.raw[k].r, inMoves = r.moves.includes(k), kept = r.kept.includes(k);
+    const others = r.kept.filter(o => o !== k).map(plain).join(" and ");
+    $("lkT").textContent = nameOf(k);
+    $("lkP").textContent = !S.held ? (inMoves ? "As logged, this line moves with the agent’s decision (r = " + raw.toFixed(2) + ")." : "As logged, this line barely moves with the agent’s decision (r = " + raw.toFixed(2) + ").")
+      : kept ? "Nothing else explains this line away. Every dot sits on one straight line, and the agent reads it."
+      : "With " + others + " held fixed, the dots go flat. This line has nothing left to say.";
+    press([$("lk0"), $("lk1")], b => (b.id === "lk1") === S.held);
+    big.to = S.held ? 1 : 0; big.dirty = true;
+    if (!raf) raf = requestAnimationFrame(tick);
+  }
+  function go(step) {
+    timers.splice(0).forEach(clearTimeout);
+    S.step = step; S.out = new Set(); S.done = false;
+    if (step === 3) {
+      const order = M.r.dropped, gap = calm.matches ? 0 : 420;
+      S.held = true;
+      order.forEach((k, i) => timers.push(setTimeout(() => { S.out.add(k); if (i === order.length - 1) S.done = true; paint(); }, gap * (i + 1))));
+      if (!order.length) S.done = true;
+    } else S.held = false;
+    if (step > 1) $("dTip").hidden = true;
+    paint();
+  }
+  document.querySelectorAll("[data-step]").forEach(b => { b.onclick = () => go(+b.dataset.step); });
+  $("lk0").onclick = () => { S.held = false; paint(); }; $("lk1").onclick = () => { S.held = true; paint(); };
+  const tip = $("bigT");
+  big.canvas.onmousemove = e => {
+    const r = big.canvas.getBoundingClientRect(), px = e.clientX - r.left, py = e.clientY - r.top, g = big.geom;
+    let best = null, bd = 14;
+    if (g && big.s < .05) for (const p of M.pts[S.sel]) { const d = Math.hypot(g.X(p.x0) - px, g.Y(p.y0) - py); if (d < bd) { bd = d; best = p; } }
+    tip.hidden = !best;
+    if (best) { tip.textContent = "The line said " + best.v + ". The agent baked " + best.y + "."; tip.style.left = g.X(best.x0) + "px"; tip.style.top = g.Y(best.y0) + "px"; }
+  };
+  big.canvas.onmouseleave = () => { tip.hidden = true; };
+  new ResizeObserver(() => { for (const k in cells) cells[k].dirty = true; big.dirty = true; if (!raf) raf = requestAnimationFrame(tick); }).observe(grid);
+  go(1);
+})();
+
+/* ---------- check it by changing a line ---------- */
+(() => {
+  const STEP = { bananas: 2, flour: 3 }, UNIT = { bananas: "crates", flour: "bags" };
+  const bump = {}; let last = null, open = false;
+  const keptA = new Set(MODEL.A.r.kept), keptB = new Set(MODEL.B.r.kept);
+  function render() {
+    const now = { A: decide(RULES.A, ROWS, T, bump), B: decide(RULES.B, ROWS, T, bump) };
+    const val = k => ROWS[k.split("@")[0]][T - k.split("@")[1]] + (bump[k] || 0);
+    notebook($("nb3"), Object.assign({}, NB, {
+      show: val, cell: k => ({ cls: bump[k] ? "up" : "", tagA: keptA.has(k), tagB: keptB.has(k), badge: bump[k] ? "+" + bump[k] : "" }),
+      ask: "What should the kitchen make today?",
+      answers: [{ who: "A", label: "Agent A", text: now.A, sub: "loaves" + (now.A !== MODEL.A.today ? ", was " + MODEL.A.today : "") }, { who: "B", label: "Agent B", text: now.B, sub: "smoothies" + (now.B !== MODEL.B.today ? ", was " + MODEL.B.today : "") }],
+      click: k => { if (bump[k]) delete bump[k]; else bump[k] = STEP[k.split("@")[0]]; last = k; $("cTip").hidden = true; render(); $("nb3").querySelector('[data-k="' + k + '"]').focus({ preventScroll: true }); },
+    }));
+    let text = "Nothing changed yet.<small>Both answers come from the log as it was written.</small>";
+    if (last) {
+      const [s, l] = last.split("@"), on = Boolean(bump[last]);
+      const what = LABEL[s] + " " + ago(+l) + (on ? " raised by " + STEP[s] + " " + UNIT[s] : " put back");
+      const hitA = RULES.A.some(([rs, rl]) => key(rs, rl) === last), hitB = RULES.B.some(([rs, rl]) => key(rs, rl) === last);
+      const verdict = hitA ? "Only Agent A’s answer " + (on ? "moves" : "returns") + "." : hitB ? "Only Agent B’s answer " + (on ? "moves" : "returns") + "." : "Neither answer moves.";
+      text = verdict + "<small>" + what + ".</small>";
+    }
+    $("cMsg").innerHTML = text;
+    $("cHab").innerHTML =
+      '<div class="habit"><b class="ca">Agent A’s habit</b>Bake three loaves for every crate of bananas that arrived four days ago.<br><code>3 × ' + val("bananas@4") + ' = ' + now.A + '</code></div>' +
+      '<div class="habit"><b class="cb">Agent B’s habit</b>Blend eight smoothies for every crate of bananas that arrived two days ago.<br><code>8 × ' + val("bananas@2") + ' = ' + now.B + '</code></div>';
+    $("cHab").hidden = !open; $("cOpen").textContent = open ? "Close the private instructions" : "Open the private instructions";
+  }
+  $("cOpen").onclick = () => { open = !open; render(); };
+  $("cReset").onclick = () => { for (const k in bump) delete bump[k]; last = null; render(); };
+  render();
+})();
+</script>
+</body>
+</html>
