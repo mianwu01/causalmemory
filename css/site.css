@@ -212,3 +212,6 @@ table.t{font-variant-numeric:tabular-nums}table.t tbody tr:hover{background:var(
 .term{position:relative;border-bottom:1px dotted currentColor;cursor:help}
 .term:hover::after,.term:focus::after{content:attr(data-tip);position:absolute;left:0;top:calc(100% + 6px);z-index:20;width:max-content;max-width:min(34ch,80vw);padding:7px 9px;border-radius:4px;background:var(--ink);color:var(--paper);font:450 13px/1.4 var(--sans);letter-spacing:0;text-transform:none;white-space:normal;pointer-events:none}
 .term:focus{outline:none}.term:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+
+/* four page links: on phones the links take their own row under the title */
+@media(max-width:480px){.mast-inner{flex-wrap:wrap;gap:0 14px;padding-block:8px 3px}.mast nav{width:100%;gap:22px}}
